@@ -1,6 +1,7 @@
 import { METRICS, PERCENTILE_BANDS, SECTIONS, LABELS, HIDE_VALUES, FUNNELS, FUNNEL_ORDER } from './metrics-th.js';
 import { decryptText } from './crypto.js';
 import { createExtra } from './extra.js';
+import { tr, getLang, setLang, locale, regionName, ready, translateStatic } from './i18n.js';
 
 /* =====================================================================
    small helpers
@@ -30,14 +31,18 @@ function s(tag, attrs, ...kids) { const e = document.createElementNS(SVGNS, tag)
 const TH_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 const DAY = 864e5;
 const ymdToMs = (t) => { const [y, m, d] = t.split('-').map(Number); return Date.UTC(y, m - 1, d); };
-const thDateUTC = (ms) => { const d = new Date(ms); return `${d.getUTCDate()} ${TH_MONTHS[d.getUTCMonth()]}`; };
-const thDateLocal = (ms) => { const d = new Date(ms); return `${d.getDate()} ${TH_MONTHS[d.getMonth()]}`; };
+// Date text follows the current language: Thai keeps "18 พ.ย.", English "Nov 18", Japanese "11月18日".
+const dtfCache = {};
+const dtf = (opts) => { const k = getLang() + JSON.stringify(opts); return dtfCache[k] || (dtfCache[k] = new Intl.DateTimeFormat(locale(), opts)); };
+const thDateUTC = (ms) => { if (getLang() !== 'th') return dtf({ month: 'short', day: 'numeric', timeZone: 'UTC' }).format(ms); const d = new Date(ms); return `${d.getUTCDate()} ${TH_MONTHS[d.getUTCMonth()]}`; };
+const thDateLocal = (ms) => { if (getLang() !== 'th') return dtf({ month: 'short', day: 'numeric' }).format(ms); const d = new Date(ms); return `${d.getDate()} ${TH_MONTHS[d.getMonth()]}`; };
+const thDateFullLocal = (ms) => (getLang() !== 'th' ? dtf({ year: 'numeric', month: 'short', day: 'numeric' }).format(ms) : `${thDateLocal(ms)} ${new Date(ms).getFullYear()}`);
 const pad2 = (n) => String(n).padStart(2, '0');
 const hhmm = (ms) => { const d = new Date(ms); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
 const thDateTimeLocal = (ms) => `${thDateLocal(ms)} ${hhmm(ms)}`;
 const thYmd = (t) => thDateUTC(ymdToMs(t));
 
-const nf = (v, max, min = 0) => v.toLocaleString('th-TH', { maximumFractionDigits: max, minimumFractionDigits: min });
+const nf = (v, max, min = 0) => v.toLocaleString(locale(), { maximumFractionDigits: max, minimumFractionDigits: min });
 const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
 // 1.31e22 -> "1.31 × 10²²"
 function sci(v) {
@@ -56,12 +61,12 @@ function fmt(v, unit) {
     case 'percent': { const p = v * 100; const a = Math.abs(p); return nf(p, a > 0 && a < 1 ? 2 : 1, a > 0 && a < 1 ? 2 : 1) + '%'; }
     case 'robux': return 'R$' + plain(v);
     case 'usd': return '$' + plain(v);
-    case 'minutes': return plain(v) + ' นาที';
-    case 'hours': return plain(v) + ' ชม.';
-    case 'days': return plain(v) + ' วัน';
+    case 'minutes': return tr('{n} นาที', { n: plain(v) });
+    case 'hours': return tr('{n} ชม.', { n: plain(v) });
+    case 'days': return tr('{n} วัน', { n: plain(v) });
     case 'ms': return plain(v) + ' ms';
     case 'fps': return plain(v) + ' fps';
-    case 'seconds': return plain(v) + ' วินาที';
+    case 'seconds': return tr('{n} วินาที', { n: plain(v) });
     case 'bytes': return v >= 1e9 ? nf(v / 1e9, 2) + ' GB' : v >= 1e6 ? nf(v / 1e6, 1) + ' MB' : v >= 1e3 ? nf(v / 1e3, 0) + ' KB' : nf(v, 0) + ' B';
     default: if (Math.abs(v) >= 1e15) return sci(v); return Math.abs(v) < 10 && !Number.isInteger(v) ? nf(v, 1) : nf(v, 0);
   }
@@ -137,27 +142,31 @@ function statusFor(a) {
     const p = sc.similar.percentile;
     const band = PERCENTILE_BANDS.find((b) => p >= b.min) || PERCENTILE_BANDS[PERCENTILE_BANDS.length - 1];
     let extra = null;
-    if (sc.genre && sc.genre.percentile != null) extra = `เทียบเกมแนว ${sc.genre.genre || 'เดียวกัน'}: ดีกว่า ${sc.genre.percentile}% · ค่ากลาง ${fmt(sc.genre.p50, m.unit)}`;
-    return { kind: 'bench', status: band.status, label: band.text, detail: `เทียบเกมที่คล้ายกัน: ดีกว่า ${p}% · ค่ากลาง ${fmt(sc.similar.p50, m.unit)}`, extra };
+    if (sc.genre && sc.genre.percentile != null) {
+      const gv = { p: sc.genre.percentile, mid: fmt(sc.genre.p50, m.unit) };
+      extra = sc.genre.genre ? tr('เทียบเกมแนว {genre}: ดีกว่า {p}% · ค่ากลาง {mid}', { ...gv, genre: sc.genre.genre }) : tr('เทียบเกมแนวเดียวกัน: ดีกว่า {p}% · ค่ากลาง {mid}', gv);
+    }
+    return { kind: 'bench', status: band.status, label: tr(band.text), detail: tr('เทียบเกมที่คล้ายกัน: ดีกว่า {p}% · ค่ากลาง {mid}', { p, mid: fmt(sc.similar.p50, m.unit) }), extra };
   }
   if (m.good != null && m.bad != null) {
     let status;
     if (m.better === 'up') status = v >= m.good ? 'good' : v <= m.bad ? 'critical' : 'warning';
     else status = v <= m.good ? 'good' : v >= m.bad ? 'critical' : 'warning';
-    const label = status === 'good' ? 'อยู่ในเกณฑ์ดี' : status === 'warning' ? 'เริ่มมีปัญหา' : 'ต้องแก้';
+    const label = status === 'good' ? tr('อยู่ในเกณฑ์ดี') : status === 'warning' ? tr('เริ่มมีปัญหา') : tr('ต้องแก้');
+    const tv = { good: fmt(m.good, m.unit), bad: fmt(m.bad, m.unit) };
     const detail = m.better === 'up'
-      ? `ดีเมื่อ ${fmt(m.good, m.unit)} ขึ้นไป · แย่เมื่อต่ำกว่า ${fmt(m.bad, m.unit)}`
-      : `ดีเมื่อไม่เกิน ${fmt(m.good, m.unit)} · แย่เมื่อเกิน ${fmt(m.bad, m.unit)}`;
+      ? tr('ดีเมื่อ {good} ขึ้นไป · แย่เมื่อต่ำกว่า {bad}', tv)
+      : tr('ดีเมื่อไม่เกิน {good} · แย่เมื่อเกิน {bad}', tv);
     return { kind: 'threshold', status, label, detail };
   }
-  if (a.change == null || a.pts.length < 5) return { kind: 'trend', status: 'neutral', label: 'ข้อมูลยังน้อย', detail: 'ยังไม่พอจะสรุปว่าดีขึ้นหรือแย่ลง' };
+  if (a.change == null || a.pts.length < 5) return { kind: 'trend', status: 'neutral', label: tr('ข้อมูลยังน้อย'), detail: tr('ยังไม่พอจะสรุปว่าดีขึ้นหรือแย่ลง') };
   const ad = Math.abs(a.change);
-  const cmp = `เทียบค่าเฉลี่ย 7 วันก่อนหน้า`;
-  if (ad < 0.05) return { kind: 'trend', status: 'neutral', label: 'ทรงตัว', detail: `ใกล้เคียง${cmp}` };
-  if (a.goodDir) return { kind: 'trend', status: 'good', label: ad >= 0.15 ? 'กำลังดีขึ้น' : 'ดีขึ้นเล็กน้อย', detail: `${pctText(a.change)} ${cmp}` };
-  if (ad >= 0.4) return { kind: 'trend', status: 'critical', label: 'แย่ลงมาก', detail: `${pctText(a.change)} ${cmp}` };
-  if (ad >= 0.15) return { kind: 'trend', status: 'warning', label: 'กำลังแย่ลง', detail: `${pctText(a.change)} ${cmp}` };
-  return { kind: 'trend', status: 'neutral', label: 'แย่ลงเล็กน้อย', detail: `${pctText(a.change)} ${cmp}` };
+  const cmp = tr('เทียบค่าเฉลี่ย 7 วันก่อนหน้า');
+  if (ad < 0.05) return { kind: 'trend', status: 'neutral', label: tr('ทรงตัว'), detail: tr('ใกล้เคียงเทียบค่าเฉลี่ย 7 วันก่อนหน้า') };
+  if (a.goodDir) return { kind: 'trend', status: 'good', label: ad >= 0.15 ? tr('กำลังดีขึ้น') : tr('ดีขึ้นเล็กน้อย'), detail: `${pctText(a.change)} ${cmp}` };
+  if (ad >= 0.4) return { kind: 'trend', status: 'critical', label: tr('แย่ลงมาก'), detail: `${pctText(a.change)} ${cmp}` };
+  if (ad >= 0.15) return { kind: 'trend', status: 'warning', label: tr('กำลังแย่ลง'), detail: `${pctText(a.change)} ${cmp}` };
+  return { kind: 'trend', status: 'neutral', label: tr('แย่ลงเล็กน้อย'), detail: `${pctText(a.change)} ${cmp}` };
 }
 
 /* =====================================================================
@@ -195,7 +204,7 @@ function buildTable(t) {
 
 function chartCard({ title, subtitle, build, live }) {
   const subEl = h('p', { class: 'chart-sub', text: subtitle || '', hidden: !subtitle });
-  const btn = h('button', { type: 'button', class: 'tbl-toggle', 'aria-pressed': 'false', text: 'ดูเป็นตาราง' });
+  const btn = h('button', { type: 'button', class: 'tbl-toggle', 'aria-pressed': 'false', text: tr('ดูเป็นตาราง') });
   const head = h('div', { class: 'chart-head' }, h('div', null, h('h3', { text: title }), subEl), btn);
   const legend = h('div', { class: 'legend', hidden: true });
   const body = h('div', { class: 'chart-body' });
@@ -206,7 +215,7 @@ function chartCard({ title, subtitle, build, live }) {
   function apply() {
     body.hidden = showTable; tblWrap.hidden = !showTable;
     legend.hidden = showTable || !legend.childElementCount;
-    btn.textContent = showTable ? 'ดูเป็นกราฟ' : 'ดูเป็นตาราง';
+    btn.textContent = showTable ? tr('ดูเป็นกราฟ') : tr('ดูเป็นตาราง');
     btn.setAttribute('aria-pressed', String(showTable));
   }
   function draw() {
@@ -246,7 +255,7 @@ function lineChart(o) {
   const W = o.w, H = o.h || 250, ml = 50, mr = 72, mt = 18, mb = 28;
   const pw = W - ml - mr, ph = H - mt - mb;
   const all = o.series.flatMap((x) => x.pts);
-  if (!all.length) return emptyChart('ยังไม่มีข้อมูลในช่วงนี้');
+  if (!all.length) return emptyChart(tr('ยังไม่มีข้อมูลในช่วงนี้'));
   let xmin = Math.min(...all.map((p) => p.x)), xmax = Math.max(...all.map((p) => p.x));
   if (xmin === xmax) { xmin -= DAY / 2; xmax += DAY / 2; }
   const k = o.unit === 'percent' ? 100 : 1;
@@ -255,7 +264,7 @@ function lineChart(o) {
   const X = (x) => ml + (x - xmin) / (xmax - xmin) * pw;
   const Y = (v) => mt + ph - (v * k / sc.top) * ph;
 
-  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', tabindex: 0, 'aria-label': o.aria || 'กราฟเส้น' });
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', tabindex: 0, 'aria-label': o.aria || tr('กราฟเส้น') });
   for (const t of sc.ticks) {
     const y = mt + ph - (t / sc.top) * ph;
     svg.append(s('line', { x1: ml, x2: W - mr, y1: y, y2: y, class: t === 0 ? 'g-axis' : 'g-grid' }),
@@ -331,7 +340,7 @@ function lineChart(o) {
   return {
     node: svg,
     legend: o.series.length >= 2 ? o.series.map((se) => legendLine(se.name, se.color)) : [],
-    table: { head: [o.xName || 'วันที่', ...o.series.map((se) => se.name), ...(o.ref ? [o.ref.name] : [])], rows },
+    table: { head: [o.xName || tr('วันที่'), ...o.series.map((se) => se.name), ...(o.ref ? [o.ref.name] : [])], rows },
   };
 }
 
@@ -360,13 +369,13 @@ function stackChart(o) {
   const W = o.w, H = o.h || 250, ml = 50, mr = 14, mt = 22, mb = 28;
   const pw = W - ml - mr, ph = H - mt - mb;
   const n = o.cats.length;
-  if (!n) return emptyChart('ยังไม่มีข้อมูลในช่วงนี้');
+  if (!n) return emptyChart(tr('ยังไม่มีข้อมูลในช่วงนี้'));
   const totals = o.cats.map((c) => c.vals.reduce((a, v) => a + (v || 0), 0));
   const sc = niceScale(Math.max(...totals));
   const band = pw / n, bw = Math.min(24, Math.max(3, band * 0.7));
   const cx = (i) => ml + band * (i + 0.5);
   const yOf = (v) => mt + ph - (v / sc.top) * ph;
-  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', tabindex: 0, 'aria-label': o.aria || 'กราฟแท่ง' });
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', tabindex: 0, 'aria-label': o.aria || tr('กราฟแท่ง') });
   for (const t of sc.ticks) {
     const y = yOf(t);
     svg.append(s('line', { x1: ml, x2: W - mr, y1: y, y2: y, class: t === 0 ? 'g-axis' : 'g-grid' }),
@@ -416,7 +425,7 @@ function stackChart(o) {
     cross.style.display = ''; cross.setAttribute('x1', cx(i)); cross.setAttribute('x2', cx(i));
     const c = o.cats[i];
     const rows = o.series.map((se, j) => ({ color: se.color, name: se.name, value: c.vals[j] == null ? '–' : fmt(c.vals[j], o.unit) }));
-    if (o.series.length > 1) rows.push({ color: null, name: 'รวม', value: fmt(totals[i], o.unit) });
+    if (o.series.length > 1) rows.push({ color: null, name: tr('รวม'), value: fmt(totals[i], o.unit) });
     if (px == null) { const r = svg.getBoundingClientRect(); px = r.left + cx(i) * r.width / W; py = r.top + r.height / 2; }
     showTip(px, py, c.full, rows);
   }
@@ -432,7 +441,7 @@ function stackChart(o) {
   return {
     node: svg,
     legend: multi ? o.series.map((se) => legendBox(se.name, se.color)) : [],
-    table: { head: [o.xName || 'วันที่', ...o.series.map((se) => se.name), ...(multi ? ['รวม'] : [])], rows: o.cats.map((c, i) => [c.full, ...c.vals.map((v) => (v == null ? '–' : fmt(v, o.unit))), ...(multi ? [fmt(totals[i], o.unit)] : [])]) },
+    table: { head: [o.xName || tr('วันที่'), ...o.series.map((se) => se.name), ...(multi ? [tr('รวม')] : [])], rows: o.cats.map((c, i) => [c.full, ...c.vals.map((v) => (v == null ? '–' : fmt(v, o.unit))), ...(multi ? [fmt(totals[i], o.unit)] : [])]) },
   };
 }
 
@@ -460,43 +469,51 @@ function barRows({ rows, unit, valueText, tipRows }) {
   return wrap;
 }
 
-function barsFromItems(items, unit) {
+// Display text of one breakdown value. Thai keeps the Thai names in metrics-th.js; en/ja use the Intl region name for country codes.
+function labelOf(it, region) {
+  const k = it.key;
+  if (region && getLang() !== 'th' && /^[A-Za-z]{2}$/.test(String(k))) return regionName(k);
+  return tr(LABELS[k] || LABELS[it.label] || it.label || (k == null ? k : String(k)));
+}
+const mname = (k) => tr(METRICS[k].name);
+
+function barsFromItems(items, unit, region) {
   const rows = items
     .filter((it) => !HIDE_VALUES.includes(it.key) && !HIDE_VALUES.includes(it.label))
-    .map((it) => ({ label: LABELS[it.key] || LABELS[it.label] || it.label || it.key, v: it.v }))
+    .map((it) => ({ label: labelOf(it, region), v: it.v }))
     .sort((a, b) => b.v - a.v);
-  if (!rows.length) return emptyChart('ยังไม่มีข้อมูล');
+  if (!rows.length) return emptyChart(tr('ยังไม่มีข้อมูล'));
   const max = Math.max(...rows.map((r) => r.v)) || 1;
   const total = rows.reduce((a, r) => a + r.v, 0);
   rows.forEach((r) => { r.frac = r.v / max; });
   const showShare = unit !== 'percent';
   const node = barRows({
     rows, unit, valueText: (r) => fmt(r.v, unit),
-    tipRows: (r) => [{ color: 'var(--s1)', name: 'ค่า', value: fmt(r.v, unit) }, ...(showShare && total > 0 ? [{ color: null, name: 'สัดส่วนจากทั้งหมด', value: pctText(r.v / total) }] : [])],
+    tipRows: (r) => [{ color: 'var(--s1)', name: tr('ค่า'), value: fmt(r.v, unit) }, ...(showShare && total > 0 ? [{ color: null, name: tr('สัดส่วนจากทั้งหมด'), value: pctText(r.v / total) }] : [])],
   });
-  return { node, legend: [], table: { head: ['รายการ', 'ค่า', ...(showShare ? ['สัดส่วน'] : [])], rows: rows.map((r) => [r.label, fmt(r.v, unit), ...(showShare && total > 0 ? [pctText(r.v / total)] : [])]) } };
+  return { node, legend: [], table: { head: [tr('รายการ'), tr('ค่า'), ...(showShare ? [tr('สัดส่วน')] : [])], rows: rows.map((r) => [r.label, fmt(r.v, unit), ...(showShare && total > 0 ? [pctText(r.v / total)] : [])]) } };
 }
 
 function stepsChart(spec) {
   const series = (state.dash && state.dash.series) || {};
-  const steps = spec.metrics.filter((k) => METRICS[k]).map((k) => ({ label: METRICS[k].name, v: (series[k] || []).reduce((a, p) => a + p.v, 0), has: (series[k] || []).length > 0 }));
-  if (!steps.some((x) => x.has)) return emptyChart('ยังไม่มีข้อมูลในช่วงนี้');
+  const steps = spec.metrics.filter((k) => METRICS[k]).map((k) => ({ label: mname(k), v: (series[k] || []).reduce((a, p) => a + p.v, 0), has: (series[k] || []).length > 0 }));
+  if (!steps.some((x) => x.has)) return emptyChart(tr('ยังไม่มีข้อมูลในช่วงนี้'));
   const max = Math.max(...steps.map((x) => x.v)) || 1;
   steps.forEach((x, i) => {
     x.frac = x.v / max;
     const next = steps[i + 1];
     x.toNext = next && x.v > 0 ? next.v / x.v : null;
-    if (next) x.between = x.toNext == null ? null : `↓ ${pctText(x.toNext)} ของขั้นนี้ ไปต่อขั้นถัดไป`;
+    if (next) x.between = x.toNext == null ? null : tr('↓ {pct} ของขั้นนี้ ไปต่อขั้นถัดไป', { pct: pctText(x.toNext) });
   });
   const node = barRows({
     rows: steps, unit: 'count', valueText: (r) => fmt(r.v, 'count'),
-    tipRows: (r) => [{ color: 'var(--s1)', name: 'จำนวนรวมในช่วงที่เลือก', value: fmt(r.v, 'count') }, ...(r.toNext != null ? [{ color: null, name: 'ไปต่อขั้นถัดไป', value: pctText(r.toNext) }] : [])],
+    tipRows: (r) => [{ color: 'var(--s1)', name: tr('จำนวนรวมในช่วงที่เลือก'), value: fmt(r.v, 'count') }, ...(r.toNext != null ? [{ color: null, name: tr('ไปต่อขั้นถัดไป'), value: pctText(r.toNext) }] : [])],
   });
   const overall = steps.length > 1 && steps[0].v > 0 ? steps[steps.length - 1].v / steps[0].v : null;
   return {
     node, legend: [],
-    sub: overall != null ? `ตัวเลขรวมทุกวันในช่วงที่เลือก (คนเดียวที่มาหลายวันถูกนับซ้ำ) จากขั้นแรกถึงขั้นสุดท้าย ${pctText(overall)}` : '',
-    table: { head: ['ขั้น', 'จำนวนรวม', 'ไปต่อขั้นถัดไป'], rows: steps.map((r) => [r.label, fmt(r.v, 'count'), r.toNext != null ? pctText(r.toNext) : '–']) },
+    sub: overall != null ? tr('ตัวเลขรวมทุกวันในช่วงที่เลือก (คนเดียวที่มาหลายวันถูกนับซ้ำ) จากขั้นแรกถึงขั้นสุดท้าย {pct}', { pct: pctText(overall) }) : '',
+    table: { head: [tr('ขั้น'), tr('จำนวนรวม'), tr('ไปต่อขั้นถัดไป')], rows: steps.map((r) => [r.label, fmt(r.v, 'count'), r.toNext != null ? pctText(r.toNext) : '–']) },
   };
 }
 
@@ -510,57 +527,59 @@ const dayCats = (pointsByKey, keys) => {
 
 function chartFromSpec(spec) {
   const dash = state.dash;
+  const ttl = tr(spec.title);
   if (spec.type === 'line') {
     const ms = spec.metrics.filter((m) => METRICS[m]);
     const unit = ms.length ? METRICS[ms[0]].unit : 'count';
     return chartCard({
-      title: spec.title,
+      title: ttl,
       build: (w) => {
-        const series = ms.map((m, i) => ({ name: METRICS[m].name, color: `var(--s${i + 1})`, pts: ((dash.series || {})[m] || []).map((p) => ({ x: ymdToMs(p.t), v: p.v })) }));
+        const series = ms.map((m, i) => ({ name: mname(m), color: `var(--s${i + 1})`, pts: ((dash.series || {})[m] || []).map((p) => ({ x: ymdToMs(p.t), v: p.v })) }));
         let ref = null;
         if (spec.benchmark) {
           const sc = dash.scorecards && dash.scorecards[spec.benchmark];
           if (sc && sc.similar && sc.similar.p50 != null) {
             const short = ms.length > 1 && /\(([^)]+)\)/.exec(METRICS[spec.benchmark].name);
-            ref = { v: sc.similar.p50, name: 'ค่ากลางเกมที่คล้ายกัน' + (short ? ` (${short[1]})` : '') };
+            ref = { v: sc.similar.p50, name: tr('ค่ากลางเกมที่คล้ายกัน') + (short ? ` (${short[1]})` : '') };
           }
         }
-        return lineChart({ w, series, unit, ref, ticks: dayTicks, fullX: thDateUTC, aria: spec.title });
+        return lineChart({ w, series, unit, ref, ticks: dayTicks, fullX: thDateUTC, aria: ttl });
       },
     });
   }
   if (spec.type === 'stack') {
     const bd = dash.breakdowns && dash.breakdowns[spec.breakdown];
     return chartCard({
-      title: spec.title,
+      title: ttl,
       build: (w) => {
-        if (!bd || !bd.series || !bd.series.length) return emptyChart('ยังไม่มีข้อมูลในช่วงนี้');
+        if (!bd || !bd.series || !bd.series.length) return emptyChart(tr('ยังไม่มีข้อมูลในช่วงนี้'));
         const order = ['New', 'Returning'];
         const list = [...bd.series].sort((a, b) => (order.indexOf(a.key) + 99) % 99 - (order.indexOf(b.key) + 99) % 99);
         const byKey = {}; list.forEach((se) => { byKey[se.key] = new Map(se.points.map((p) => [p.t, p.v])); });
         const days = [...new Set(list.flatMap((se) => se.points.map((p) => p.t)))].sort();
         const step = Math.max(1, Math.ceil(64 / ((w - 64) / days.length)));
         const cats = days.map((t, i) => ({ full: thYmd(t), tick: i % step === 0 ? thYmd(t) : null, vals: list.map((se) => (byKey[se.key].has(t) ? byKey[se.key].get(t) : null)) }));
-        return stackChart({ w, cats, series: list.map((se, i) => ({ name: LABELS[se.key] || se.label, color: `var(--s${i + 1})` })), unit: 'count', aria: spec.title });
+        return stackChart({ w, cats, series: list.map((se, i) => ({ name: labelOf(se), color: `var(--s${i + 1})` })), unit: 'count', aria: ttl });
       },
     });
   }
   if (spec.type === 'bars') {
+    const region = spec.breakdown === 'byCountry';
     return chartCard({
-      title: spec.title,
+      title: ttl,
       build: () => {
         const bd = dash.breakdowns && dash.breakdowns[spec.breakdown];
-        if (!bd) return emptyChart('ยังไม่มีข้อมูล');
+        if (!bd) return emptyChart(tr('ยังไม่มีข้อมูล'));
         if (bd.series) {
           const items = bd.series.filter((se) => se.points.length).map((se) => ({ key: se.key, label: se.label, v: se.points.reduce((a, p) => a + p.v, 0) / se.points.length }));
-          return barsFromItems(items, spec.unit || 'percent');
+          return barsFromItems(items, spec.unit || 'percent', region);
         }
-        return barsFromItems(bd.items || [], spec.unit || 'count');
+        return barsFromItems(bd.items || [], spec.unit || 'count', region);
       },
     });
   }
   if (spec.type === 'steps') {
-    return chartCard({ title: spec.title, build: () => stepsChart(spec) });
+    return chartCard({ title: ttl, build: () => stepsChart(spec) });
   }
   return null;
 }
@@ -587,30 +606,30 @@ function sparkline(pts) {
 }
 
 function deltaLine(a) {
-  if (a.change == null) return h('div', { class: 'delta flat' }, '– ', h('span', { class: 'sub', text: 'ยังไม่มีค่าเฉลี่ย 7 วันก่อนหน้าให้เทียบ' }));
+  if (a.change == null) return h('div', { class: 'delta flat' }, '– ', h('span', { class: 'sub', text: tr('ยังไม่มีค่าเฉลี่ย 7 วันก่อนหน้าให้เทียบ') }));
   const ad = Math.abs(a.change);
-  if (ad < 0.005) return h('div', { class: 'delta flat' }, '► ทรงตัว ', h('span', { class: 'sub', text: 'เทียบค่าเฉลี่ย 7 วันก่อนหน้า' }));
+  if (ad < 0.005) return h('div', { class: 'delta flat' }, `► ${tr('ทรงตัว')} `, h('span', { class: 'sub', text: tr('เทียบค่าเฉลี่ย 7 วันก่อนหน้า') }));
   const up = a.change > 0;
   const cls = a.goodDir ? 'good' : 'bad';
   return h('div', { class: `delta ${cls}` }, `${up ? '▲' : '▼'} ${pctText(a.change)} `,
-    h('span', { class: 'sub', text: `เทียบค่าเฉลี่ย 7 วันก่อนหน้า (${fmt(a.prevAvg, a.m.unit)}) · ${a.goodDir ? 'ทิศทางดี' : 'ทิศทางไม่ดี'}` }));
+    h('span', { class: 'sub', text: tr('เทียบค่าเฉลี่ย 7 วันก่อนหน้า ({avg}) · {dir}', { avg: fmt(a.prevAvg, a.m.unit), dir: a.goodDir ? tr('ทิศทางดี') : tr('ทิศทางไม่ดี') }) }));
 }
 
 function kpiTile(key) {
   const m = METRICS[key];
   if (!m) return null;
   const a = analyze(key);
-  const card = h('article', { class: 'card tile' }, h('h3', { text: m.name }), h('p', { class: 'tile-desc', text: m.desc }));
+  const card = h('article', { class: 'card tile' }, h('h3', { text: tr(m.name) }), h('p', { class: 'tile-desc', text: tr(m.desc) }));
   if (a.empty) {
-    const why = key === 'DiscordMembers' || key === 'DiscordOnlinePeak' ? 'เริ่มเก็บตั้งแต่วันที่เชื่อม bot ต้องรอครบ 1 วันเต็ม (ตามเวลา UTC)'
-      : key.startsWith('Discord') ? 'ยังไม่มีข้อมูลจาก Discord ในช่วงที่เลือก'
-      : key === 'ForwardD30Retention' ? 'ต้องรอให้ผู้เล่นใหม่เล่นครบ 30 วันก่อน ถึงจะมีตัวเลขนี้' : 'Roblox ยังไม่ส่งข้อมูลตัวนี้มาในช่วงที่เลือก';
-    card.append(h('div', { class: 'tile-value empty', text: 'ยังไม่มีข้อมูล' }), h('p', { class: 'tile-desc', text: why }));
+    const why = key === 'DiscordMembers' || key === 'DiscordOnlinePeak' ? tr('เริ่มเก็บตั้งแต่วันที่เชื่อม bot ต้องรอครบ 1 วันเต็ม (ตามเวลา UTC)')
+      : key.startsWith('Discord') ? tr('ยังไม่มีข้อมูลจาก Discord ในช่วงที่เลือก')
+      : key === 'ForwardD30Retention' ? tr('ต้องรอให้ผู้เล่นใหม่เล่นครบ 30 วันก่อน ถึงจะมีตัวเลขนี้') : tr('Roblox ยังไม่ส่งข้อมูลตัวนี้มาในช่วงที่เลือก');
+    card.append(h('div', { class: 'tile-value empty', text: tr('ยังไม่มีข้อมูล') }), h('p', { class: 'tile-desc', text: why }));
     return card;
   }
   card.append(
     h('div', { class: 'tile-value', text: fmt(a.latest.v, m.unit) }),
-    h('div', { class: 'tile-date', text: `ข้อมูลของวันที่ ${thYmd(a.latest.t)}` }),
+    h('div', { class: 'tile-date', text: tr('ข้อมูลของวันที่ {date}', { date: thYmd(a.latest.t) }) }),
     deltaLine(a),
     sparkline(a.pts));
   card.append(h('div', { class: 'badge' }, icon(a.st.status),
@@ -625,8 +644,8 @@ function buildHero() {
   const live = state.live, g = live && live.game;
   const box = h('div', { class: 'hero' });
   if (!g) {
-    box.append(h('div', null, h('div', { class: 'hero-label', text: 'คนเล่นอยู่ตอนนี้' }), h('div', { class: 'hero-num', text: '–' }),
-      h('div', { class: 'hero-sub', text: state.liveError ? 'ดึงข้อมูลสดไม่สำเร็จ จะลองใหม่ทุก 1 นาที' : 'กำลังดึงข้อมูลสด...' })));
+    box.append(h('div', null, h('div', { class: 'hero-label', text: tr('คนเล่นอยู่ตอนนี้') }), h('div', { class: 'hero-num', text: '–' }),
+      h('div', { class: 'hero-sub', text: state.liveError ? tr('ดึงข้อมูลสดไม่สำเร็จ จะลองใหม่ทุก 1 นาที') : tr('กำลังดึงข้อมูลสด...') })));
     return box;
   }
   const series = live.ccu48h && live.ccu48h.length ? live.ccu48h.map((p) => p.v) : (live.log || []).map((p) => p.playing);
@@ -634,22 +653,22 @@ function buildHero() {
   let deltaEl = null;
   if (avg > 0) {
     const ch = (g.playing - avg) / avg;
-    if (Math.abs(ch) < 0.05) deltaEl = h('span', { class: 'delta flat', text: '► ใกล้เคียงค่าเฉลี่ย 48 ชม.' });
-    else deltaEl = h('span', { class: `delta ${ch > 0 ? 'good' : 'bad'}`, text: `${ch > 0 ? '▲ มากกว่า' : '▼ น้อยกว่า'}ค่าเฉลี่ย 48 ชม. ${pctText(ch)} (${ch > 0 ? 'ดี' : 'ไม่ดี'})` });
+    if (Math.abs(ch) < 0.05) deltaEl = h('span', { class: 'delta flat', text: '► ' + tr('ใกล้เคียงค่าเฉลี่ย 48 ชม.') });
+    else deltaEl = h('span', { class: `delta ${ch > 0 ? 'good' : 'bad'}`, text: ch > 0 ? tr('▲ มากกว่าค่าเฉลี่ย 48 ชม. {pct} (ดี)', { pct: pctText(ch) }) : tr('▼ น้อยกว่าค่าเฉลี่ย 48 ชม. {pct} (ไม่ดี)', { pct: pctText(ch) }) });
   }
   const left = h('div', null,
-    h('div', { class: 'hero-label', text: 'คนเล่นอยู่ตอนนี้' }),
+    h('div', { class: 'hero-label', text: tr('คนเล่นอยู่ตอนนี้') }),
     h('div', { class: 'hero-num', text: nf(g.playing, 0) }),
-    h('div', { class: 'hero-sub' }, deltaEl, deltaEl ? h('br') : null, `ค่าเฉลี่ย 48 ชม.ที่ผ่านมา ${avg != null ? nf(avg, 0) : '–'} คน · อัปเดต ${hhmm(Date.parse(live.generatedAt))}`));
+    h('div', { class: 'hero-sub' }, deltaEl, deltaEl ? h('br') : null, tr('ค่าเฉลี่ย 48 ชม.ที่ผ่านมา {avg} คน · อัปเดต {time}', { avg: avg != null ? nf(avg, 0) : '–', time: hhmm(Date.parse(live.generatedAt)) })));
   const tot = g.upVotes + g.downVotes;
   const ratio = tot > 0 ? g.upVotes / tot : null;
   const rs = ratio == null ? 'neutral' : ratio >= 0.9 ? 'good' : ratio >= 0.8 ? 'warning' : 'critical';
-  const rl = ratio == null ? 'ยังไม่มีคะแนน' : ratio >= 0.9 ? 'ดีมาก' : ratio >= 0.8 ? 'พอใช้' : 'ต้องแก้';
+  const rl = ratio == null ? tr('ยังไม่มีคะแนน') : ratio >= 0.9 ? tr('ดีมาก') : ratio >= 0.8 ? tr('พอใช้') : tr('ต้องแก้');
   const sub = (lab, num, exp, extra) => h('div', { class: 'substat' }, h('div', { class: 'lab', text: lab }), h('div', { class: 'num', text: num }), extra, h('div', { class: 'exp', text: exp }));
   const right = h('div', { class: 'substats' },
-    sub('เข้าเกมสะสมทั้งหมด', nf(g.visits, 0), 'นับทุกครั้งที่มีคนกดเข้าเกมตั้งแต่เปิดเกม ยิ่งเยอะยิ่งดี'),
-    sub('คนกดเก็บเป็นเกมโปรด', nf(g.favorites, 0), 'คนที่อยากกลับมาเล่นอีก ยิ่งเยอะยิ่งดี'),
-    sub('คนกดถูกใจ', ratio == null ? '–' : nf(ratio * 100, 1) + '%', `ถูกใจ ${nf(g.upVotes, 0)} · ไม่ถูกใจ ${nf(g.downVotes, 0)} (90% ขึ้นไปถือว่าดี)`,
+    sub(tr('เข้าเกมสะสมทั้งหมด'), nf(g.visits, 0), tr('นับทุกครั้งที่มีคนกดเข้าเกมตั้งแต่เปิดเกม ยิ่งเยอะยิ่งดี')),
+    sub(tr('คนกดเก็บเป็นเกมโปรด'), nf(g.favorites, 0), tr('คนที่อยากกลับมาเล่นอีก ยิ่งเยอะยิ่งดี')),
+    sub(tr('คนกดถูกใจ'), ratio == null ? '–' : nf(ratio * 100, 1) + '%', tr('ถูกใจ {up} · ไม่ถูกใจ {down} (90% ขึ้นไปถือว่าดี)', { up: nf(g.upVotes, 0), down: nf(g.downVotes, 0) }),
       h('div', { class: 'badge-mark' }, icon(rs, 14), h('span', { text: rl }))));
   box.append(left, right);
   return box;
@@ -657,29 +676,29 @@ function buildHero() {
 
 function liveCharts() {
   const ccu = chartCard({
-    title: 'คนเล่นอยู่พร้อมกัน 48 ชั่วโมงที่ผ่านมา', live: true,
+    title: tr('คนเล่นอยู่พร้อมกัน 48 ชั่วโมงที่ผ่านมา'), live: true,
     build: (w) => {
       const lv = state.live;
-      if (!lv) return emptyChart(state.liveError ? 'ดึงข้อมูลสดไม่สำเร็จ' : 'กำลังดึงข้อมูลสด...');
+      if (!lv) return emptyChart(state.liveError ? tr('ดึงข้อมูลสดไม่สำเร็จ') : tr('กำลังดึงข้อมูลสด...'));
       const src = lv.ccu48h && lv.ccu48h.length ? lv.ccu48h.map((p) => ({ x: Date.parse(p.t), v: p.v })) : (lv.log || []).map((p) => ({ x: Date.parse(p.t), v: p.playing }));
-      return lineChart({ w, series: [{ name: 'คนเล่นอยู่', color: 'var(--s1)', pts: src }], unit: 'count', ticks: hourTicks, fullX: thDateTimeLocal, xName: 'เวลา', aria: 'คนเล่นอยู่พร้อมกัน 48 ชั่วโมง' });
+      return lineChart({ w, series: [{ name: tr('คนเล่นอยู่'), color: 'var(--s1)', pts: src }], unit: 'count', ticks: hourTicks, fullX: thDateTimeLocal, xName: tr('เวลา'), aria: tr('คนเล่นอยู่พร้อมกัน 48 ชั่วโมง') });
     },
   });
   const rbx = chartCard({
-    title: 'Robux ที่ผู้เล่นใช้ต่อชั่วโมง (48 ชั่วโมงที่ผ่านมา)', live: true,
+    title: tr('Robux ที่ผู้เล่นใช้ต่อชั่วโมง (48 ชั่วโมงที่ผ่านมา)'), live: true,
     build: (w) => {
       const lv = state.live;
-      if (!lv) return emptyChart(state.liveError ? 'ดึงข้อมูลสดไม่สำเร็จ' : 'กำลังดึงข้อมูลสด...');
+      if (!lv) return emptyChart(state.liveError ? tr('ดึงข้อมูลสดไม่สำเร็จ') : tr('กำลังดึงข้อมูลสด...'));
       const pts = (lv.robux48h || []).map((p) => ({ x: Date.parse(p.t), v: p.v }));
-      if (!pts.length) return emptyChart('ยังไม่มีข้อมูล Robux ช่วงนี้');
+      if (!pts.length) return emptyChart(tr('ยังไม่มีข้อมูล Robux ช่วงนี้'));
       const cats = pts.map((p) => {
         const d = new Date(p.x);
         const isTick = d.getHours() % 6 === 0 && d.getMinutes() === 0;
         return { full: `${thDateTimeLocal(p.x)}`, tick: isTick ? (d.getHours() === 0 ? thDateLocal(p.x) : `${pad2(d.getHours())}:00`) : null, vals: [p.v] };
       });
       const total = pts.reduce((a, p) => a + p.v, 0);
-      const r = stackChart({ w, cats, series: [{ name: 'Robux', color: 'var(--s1)' }], unit: 'robux', labelMax: true, xName: 'เวลา', aria: 'Robux ต่อชั่วโมง' });
-      r.sub = `รวม 48 ชั่วโมง ${fmt(total, 'robux')} (ตัวเลขบนแท่งคือชั่วโมงที่ใช้เยอะที่สุด)`;
+      const r = stackChart({ w, cats, series: [{ name: 'Robux', color: 'var(--s1)' }], unit: 'robux', labelMax: true, xName: tr('เวลา'), aria: tr('Robux ต่อชั่วโมง') });
+      r.sub = tr('รวม 48 ชั่วโมง {total} (ตัวเลขบนแท่งคือชั่วโมงที่ใช้เยอะที่สุด)', { total: fmt(total, 'robux') });
       return r;
     },
   });
@@ -692,15 +711,15 @@ function signalsList() {
     if (key.startsWith('Discord')) continue; // community numbers are not game-health signals
     const a = analyze(key);
     if (a.empty) continue;
-    const m = a.m, v = fmt(a.latest.v, m.unit);
+    const m = a.m, v = fmt(a.latest.v, m.unit), mn = tr(m.name);
     let text = null, status = a.st.status;
     if (a.st.kind === 'bench') {
       const p = a.sc.similar.percentile, p50 = fmt(a.sc.similar.p50, m.unit);
-      text = p < 50 ? `${m.name} ${v} ต่ำกว่าเกมที่คล้ายกัน ${100 - p}% (ค่ากลาง ${p50})` : `${m.name} ${v} ดีกว่าเกมที่คล้ายกัน ${p}% (ค่ากลาง ${p50})`;
+      text = p < 50 ? tr('{name} {v} ต่ำกว่าเกมที่คล้ายกัน {pct}% (ค่ากลาง {mid})', { name: mn, v, pct: 100 - p, mid: p50 }) : tr('{name} {v} ดีกว่าเกมที่คล้ายกัน {pct}% (ค่ากลาง {mid})', { name: mn, v, pct: p, mid: p50 });
     } else if (a.st.kind === 'threshold') {
-      text = `${m.name} ${v} ${a.st.label} (${a.st.detail})`;
+      text = `${mn} ${v} ${a.st.label} (${a.st.detail})`;
     } else if (a.st.kind === 'trend' && a.change != null && a.pts.length >= 8 && a.latest.v > 0 && (ymdToMs(a.latest.t) - ymdToMs(a.pts[a.pts.length - 8].t)) / DAY <= 10 && Math.abs(a.change) >= 0.15 && (a.st.status === 'good' || a.st.status === 'warning' || a.st.status === 'critical')) {
-      text = `${m.name} ${v} ${a.change > 0 ? 'เพิ่มขึ้น' : 'ลดลง'} ${pctText(a.change)} จากค่าเฉลี่ย 7 วันก่อนหน้า (${a.goodDir ? 'ไปในทางที่ดี' : 'ควรจับตา'})`;
+      text = tr('{name} {v} {dir} {pct} จากค่าเฉลี่ย 7 วันก่อนหน้า ({note})', { name: mn, v, dir: a.change > 0 ? tr('เพิ่มขึ้น') : tr('ลดลง'), pct: pctText(a.change), note: a.goodDir ? tr('ไปในทางที่ดี') : tr('ควรจับตา') });
     }
     if (text) items.push({ status, text, key });
   }
@@ -708,8 +727,8 @@ function signalsList() {
   let goods = 0;
   const shown = items.filter((it) => (it.status === 'good' ? ++goods <= 8 : true));
   const ul = h('ul', { class: 'signals' });
-  if (!shown.length) ul.append(h('li', { class: 'sig-empty', text: 'ยังไม่มีสัญญาณที่ต้องกังวล' }));
-  for (const it of shown) ul.append(h('li', null, icon(it.status), h('span', null, h('span', { class: 'sig-label', text: STATUS_TH[it.status] + ':' }), it.text)));
+  if (!shown.length) ul.append(h('li', { class: 'sig-empty', text: tr('ยังไม่มีสัญญาณที่ต้องกังวล') }));
+  for (const it of shown) ul.append(h('li', null, icon(it.status), h('span', null, h('span', { class: 'sig-label', text: tr(STATUS_TH[it.status]) + ':' }), it.text)));
   return h('section', { class: 'card' }, ul);
 }
 
@@ -724,35 +743,35 @@ function funnelCards() {
   const byName = new Map(fl.map((f) => [f.name, f]));
   const others = fl.filter((f) => !FUNNEL_ORDER.includes(f.name)).sort((a, b) => ((b.steps[0] && b.steps[0].users) || 0) - ((a.steps[0] && a.steps[0].users) || 0));
   const ordered = [...FUNNEL_ORDER.filter((n) => byName.has(n)).map((n) => byName.get(n)), ...others];
-  if (!ordered.length) return [loadingBox('ยังไม่มีข้อมูล Funnel')];
+  if (!ordered.length) return [loadingBox(tr('ยังไม่มีข้อมูล Funnel'))];
   return ordered.map((f) => {
     const info = FUNNELS[f.name];
     return chartCard({
-      title: info ? info.title : f.name,
-      subtitle: info ? info.desc : '',
+      title: info ? tr(info.title) : f.name,
+      subtitle: info ? tr(info.desc) : '',
       build: () => {
         const steps = [...(f.steps || [])].sort((a, b) => Number(a.step) - Number(b.step));
-        if (!steps.length) return { node: message('ไม่มีข้อมูลใน 30 วันล่าสุด'), table: null };
+        if (!steps.length) return { node: message(tr('ไม่มีข้อมูลใน 30 วันล่าสุด')), table: null };
         const first = steps[0].users || 0, max = Math.max(...steps.map((x) => x.users)) || 1;
         const rows = steps.map((st, i) => {
           const prev = i ? steps[i - 1].users : null;
           const drop = prev > 0 ? (prev - st.users) / prev : null;
-          return { label: `${i + 1}. ${st.label}`, v: st.users, frac: st.users / max, pctFirst: first > 0 ? st.users / first : null, drop };
+          return { label: `${i + 1}. ${tr(st.label)}`, v: st.users, frac: st.users / max, pctFirst: first > 0 ? st.users / first : null, drop };
         });
         let worst = null;
         rows.forEach((r) => { if (r.drop != null && r.drop >= 0.02 && f.name !== 'TutorialSkip' && (!worst || r.drop > worst.drop)) worst = r; });
         rows.forEach((r) => {
-          r.note = `${r.pctFirst != null ? pctText(r.pctFirst) : '–'} ของขั้นแรก` + (r.drop != null ? (r.drop > 0 ? ` · หลุด ${pctText(r.drop)} จากขั้นก่อน` : ' · ไม่หลุด') : '');
+          r.note = [tr('{pct} ของขั้นแรก', { pct: r.pctFirst != null ? pctText(r.pctFirst) : '–' }), r.drop != null ? (r.drop > 0 ? tr('หลุด {pct} จากขั้นก่อน', { pct: pctText(r.drop) }) : tr('ไม่หลุด')) : null].filter(Boolean).join(' · ');
         });
         if (worst) {
           worst.worst = true;
-          worst.mark = h('span', { class: 'badge-mark' }, icon(worst.drop >= 0.5 ? 'critical' : 'warning', 14), h('span', { text: 'หลุดมากที่สุด' }));
+          worst.mark = h('span', { class: 'badge-mark' }, icon(worst.drop >= 0.5 ? 'critical' : 'warning', 14), h('span', { text: tr('หลุดมากที่สุด') }));
         }
         const node = barRows({
           rows, unit: 'count', valueText: (r) => fmt(r.v, 'count'),
-          tipRows: (r) => [{ color: 'var(--s1)', name: 'ผู้เล่น (คน)', value: fmt(r.v, 'count') }, { color: null, name: '% ของขั้นแรก', value: r.pctFirst != null ? pctText(r.pctFirst) : '–' }, { color: null, name: 'หลุดจากขั้นก่อน', value: r.drop != null ? (r.drop > 0 ? pctText(r.drop) : 'ไม่หลุด') : '–' }],
+          tipRows: (r) => [{ color: 'var(--s1)', name: tr('ผู้เล่น (คน)'), value: fmt(r.v, 'count') }, { color: null, name: tr('% ของขั้นแรก'), value: r.pctFirst != null ? pctText(r.pctFirst) : '–' }, { color: null, name: tr('หลุดจากขั้นก่อน'), value: r.drop != null ? (r.drop > 0 ? pctText(r.drop) : tr('ไม่หลุด')) : '–' }],
         });
-        return { node, table: { head: ['ขั้น', 'ผู้เล่น (คน)', '% ของขั้นแรก', 'หลุดจากขั้นก่อน'], rows: rows.map((r) => [r.label, fmt(r.v, 'count'), r.pctFirst != null ? pctText(r.pctFirst) : '–', r.drop != null ? (r.drop > 0 ? pctText(r.drop) : 'ไม่หลุด') : '–']) } };
+        return { node, table: { head: [tr('ขั้น'), tr('ผู้เล่น (คน)'), tr('% ของขั้นแรก'), tr('หลุดจากขั้นก่อน')], rows: rows.map((r) => [r.label, fmt(r.v, 'count'), r.pctFirst != null ? pctText(r.pctFirst) : '–', r.drop != null ? (r.drop > 0 ? pctText(r.drop) : tr('ไม่หลุด')) : '–']) } };
       },
     });
   });
@@ -778,10 +797,10 @@ function discordInfo() {
 
 function agoText(ms) {
   const m = Math.floor((Date.now() - ms) / 60e3);
-  if (m < 1) return 'เมื่อสักครู่';
-  if (m < 60) return `${m} นาทีที่แล้ว`;
+  if (m < 1) return tr('เมื่อสักครู่');
+  if (m < 60) return tr('{n} นาทีที่แล้ว', { n: m });
   const hr = Math.floor(m / 60);
-  return hr < 24 ? `${hr} ชั่วโมงที่แล้ว` : `${Math.floor(hr / 24)} วันที่แล้ว`;
+  return hr < 24 ? tr('{n} ชั่วโมงที่แล้ว', { n: hr }) : tr('{n} วันที่แล้ว', { n: Math.floor(hr / 24) });
 }
 
 function discordHero(g, l24) {
@@ -789,17 +808,20 @@ function discordHero(g, l24) {
   const n = (v) => (v != null && Number.isFinite(Number(v)) ? nf(v, 0) : '–');
   const l = l24 || {};
   const at = g.at ? Date.parse(g.at) : NaN;
+  const subBits = [];
+  if (Number.isFinite(at)) subBits.push(tr('อัปเดต {time} ({ago}) · อัปเดตทุก 5–10 นาที', { time: thDateTimeLocal(at), ago: agoText(at) }));
+  if (g.name) subBits.push(g.name);
   const left = h('div', null,
-    h('div', { class: 'hero-label', text: 'สมาชิกตอนนี้' }),
+    h('div', { class: 'hero-label', text: tr('สมาชิกตอนนี้') }),
     h('div', { class: 'hero-num', text: g.members != null ? nf(g.members, 0) : '–' }),
-    h('div', { class: 'hero-sub', text: `${Number.isFinite(at) ? `อัปเดต ${thDateTimeLocal(at)} (${agoText(at)}) · อัปเดตทุก 5–10 นาที` : ''}${g.name ? (Number.isFinite(at) ? ' · ' : '') + g.name : ''}` }));
+    h('div', { class: 'hero-sub', text: subBits.join(' · ') }));
   const right = h('div', { class: 'substats' },
-    sub('ออนไลน์ตอนนี้', n(g.online)),
-    sub('คนที่พิมพ์ 7 วันล่าสุด', n(g.active7d), 'คนที่ส่งข้อความอย่างน้อย 1 ข้อความ'),
-    sub('บูสต์', g.boosts != null ? `${nf(g.boosts, 0)} · เลเวล ${g.tier != null ? g.tier : 0}` : '–'),
-    sub('ข้อความ 24 ชม.ล่าสุด', n(l.messages)),
-    sub('คนที่พิมพ์ 24 ชม.ล่าสุด', n(l.active)),
-    sub('คนเข้าใหม่ 24 ชม.ล่าสุด', n(l.joins)));
+    sub(tr('ออนไลน์ตอนนี้'), n(g.online)),
+    sub(tr('คนที่พิมพ์ 7 วันล่าสุด'), n(g.active7d), tr('คนที่ส่งข้อความอย่างน้อย 1 ข้อความ')),
+    sub(tr('บูสต์'), g.boosts != null ? tr('{n} · เลเวล {lv}', { n: nf(g.boosts, 0), lv: g.tier != null ? g.tier : 0 }) : '–'),
+    sub(tr('ข้อความ 24 ชม.ล่าสุด'), n(l.messages)),
+    sub(tr('คนที่พิมพ์ 24 ชม.ล่าสุด'), n(l.active)),
+    sub(tr('คนเข้าใหม่ 24 ชม.ล่าสุด'), n(l.joins)));
   return h('section', { class: 'card' }, h('div', { class: 'hero' }, left, right));
 }
 
@@ -811,9 +833,9 @@ function discordHourlyChart(title, field, name, source = 'hourly') {
     build: (w) => {
       const dc = state.dash && state.dash.discord;
       const pts = ((dc && dc[source]) || []).filter((p) => p[field] != null).map((p) => ({ x: Date.parse(p.t), v: p[field] })).filter((p) => Number.isFinite(p.x)).sort((a, b) => a.x - b.x);
-      if (pts.length < 2) return emptyChart(recent ? 'เริ่มเก็บทุก 5–10 นาทีแล้ว กราฟจะขึ้นหลังเช็กครบ 2 ครั้ง' : 'เริ่มเก็บแล้ว กราฟจะขึ้นหลังจากเช็กครบ 2 ชั่วโมง');
+      if (pts.length < 2) return emptyChart(recent ? tr('เริ่มเก็บทุก 5–10 นาทีแล้ว กราฟจะขึ้นหลังเช็กครบ 2 ครั้ง') : tr('เริ่มเก็บแล้ว กราฟจะขึ้นหลังจากเช็กครบ 2 ชั่วโมง'));
       const span = pts[pts.length - 1].x - pts[0].x;
-      return lineChart({ w, series: [{ name, color: 'var(--s1)', pts }], unit: 'count', ticks: recent || span <= 3 * DAY ? hourTicks : localDayTicks, fullX: thDateTimeLocal, xName: 'เวลา', aria: title });
+      return lineChart({ w, series: [{ name, color: 'var(--s1)', pts }], unit: 'count', ticks: recent || span <= 3 * DAY ? hourTicks : localDayTicks, fullX: thDateTimeLocal, xName: tr('เวลา'), aria: title });
     },
   });
 }
@@ -822,21 +844,21 @@ function discordIntro(out) {
   const dc = discordInfo();
   if (dc.status === 'off') {
     out.push(h('div', { class: 'loading-box' },
-      h('div', { text: 'ยังไม่ได้เชื่อม Discord bot' }),
-      h('p', { class: 'chart-sub', text: 'สร้าง bot ที่ Discord Developer Portal เชิญเข้าเซิร์ฟเวอร์ (สิทธิ์แค่ดูห้องและอ่านประวัติข้อความ) แล้วตั้ง DISCORD_BOT_TOKEN ใน GitHub Secrets และใน .env ดูขั้นตอนเต็มใน README' })));
+      h('div', { text: tr('ยังไม่ได้เชื่อม Discord bot') }),
+      h('p', { class: 'chart-sub', text: tr('สร้าง bot ที่ Discord Developer Portal เชิญเข้าเซิร์ฟเวอร์ (สิทธิ์แค่ดูห้องและอ่านประวัติข้อความ) แล้วตั้ง DISCORD_BOT_TOKEN ใน GitHub Secrets และใน .env ดูขั้นตอนเต็มใน README') })));
     return false;
   }
-  if (dc.status === 'error') out.push(h('div', { class: 'note err' }, icon('warning', 14), 'ดึงข้อมูล Discord ไม่สำเร็จรอบล่าสุด: ' + (dc.error || 'ไม่ทราบสาเหตุ')));
+  if (dc.status === 'error') out.push(h('div', { class: 'note err' }, icon('warning', 14), tr('ดึงข้อมูล Discord ไม่สำเร็จรอบล่าสุด: {err}', { err: dc.error || tr('ไม่ทราบสาเหตุ') })));
   if (dc.guild) out.push(discordHero(dc.guild, dc.last24h));
   if (dc.guild || (dc.hourly && dc.hourly.length) || (dc.recent && dc.recent.length)) {
     out.push(h('div', { style: 'height:16px' }),
       h('div', { class: 'charts' },
-        discordHourlyChart('คนออนไลน์ใน Discord 48 ชั่วโมงล่าสุด (เช็กทุก 5–10 นาที)', 'online', 'คนออนไลน์', 'recent'),
-        discordHourlyChart('จำนวนสมาชิก 48 ชั่วโมงล่าสุด (เช็กทุก 5–10 นาที)', 'members', 'สมาชิก', 'recent')),
+        discordHourlyChart(tr('คนออนไลน์ใน Discord 48 ชั่วโมงล่าสุด (เช็กทุก 5–10 นาที)'), 'online', tr('คนออนไลน์'), 'recent'),
+        discordHourlyChart(tr('จำนวนสมาชิก 48 ชั่วโมงล่าสุด (เช็กทุก 5–10 นาที)'), 'members', tr('สมาชิก'), 'recent')),
       h('div', { style: 'height:16px' }),
       h('div', { class: 'charts' },
-        discordHourlyChart('คนออนไลน์สูงสุดในแต่ละชั่วโมง', 'online', 'คนออนไลน์'),
-        discordHourlyChart('จำนวนสมาชิกรายชั่วโมง', 'members', 'สมาชิก')));
+        discordHourlyChart(tr('คนออนไลน์สูงสุดในแต่ละชั่วโมง'), 'online', tr('คนออนไลน์')),
+        discordHourlyChart(tr('จำนวนสมาชิกรายชั่วโมง'), 'members', tr('สมาชิก'))));
   }
   return true;
 }
@@ -850,11 +872,11 @@ function renderView() {
   draws = []; liveDraws = []; heroHost = null;
   const sec = SECTIONS.find((x) => x.id === currentId());
   document.querySelectorAll('.tab').forEach((t) => { if (t.dataset.id === sec.id) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
-  const out = [h('p', { class: 'intro', text: sec.intro })];
+  const out = [h('p', { class: 'intro', text: tr(sec.intro) })];
   const hasDash = !!state.dash;
   const waiting = () => (state.loadError && !hasDash
-    ? h('div', { class: 'loading-box' }, h('div', { text: 'ดึงข้อมูลไม่สำเร็จ' }), h('p', { class: 'chart-sub', text: state.staticMode ? 'ลองกดรีเฟรชอีกครั้ง' : 'ตรวจว่าเซิร์ฟเวอร์ (node server.mjs) ยังเปิดอยู่ แล้วกดรีเฟรช' }))
-    : loadingBox(state.staticMode ? 'กำลังเปิดข้อมูล...' : 'กำลังดึงข้อมูลจาก Roblox ครั้งแรก อาจใช้เวลาประมาณ 2-3 นาที (Roblox จำกัดการดึงข้อมูลไว้ที่ 30 ครั้งต่อนาที)'));
+    ? h('div', { class: 'loading-box' }, h('div', { text: tr('ดึงข้อมูลไม่สำเร็จ') }), h('p', { class: 'chart-sub', text: state.staticMode ? tr('ลองกดรีเฟรชอีกครั้ง') : tr('ตรวจว่าเซิร์ฟเวอร์ (node server.mjs) ยังเปิดอยู่ แล้วกดรีเฟรช') }))
+    : loadingBox(state.staticMode ? tr('กำลังเปิดข้อมูล...') : tr('กำลังดึงข้อมูลจาก Roblox ครั้งแรก อาจใช้เวลาประมาณ 2-3 นาที (Roblox จำกัดการดึงข้อมูลไว้ที่ 30 ครั้งต่อนาที)')));
 
   if (sec.extra) {
     extra.render(sec.id, out, { hasDash, waiting });
@@ -867,19 +889,24 @@ function renderView() {
   } else if (sec.id === 'funnels') {
     out.push(hasDash ? h('div', { class: 'charts' }, funnelCards()) : waiting());
   } else if (!hasDash) {
-    out.push(h('h2', { class: 'section-title', text: sec.id === 'overview' ? 'ตัวเลขสำคัญ' : 'ตัวเลข' }), waiting());
+    out.push(h('h2', { class: 'section-title', text: sec.id === 'overview' ? tr('ตัวเลขสำคัญ') : tr('ตัวเลข') }), waiting());
   } else if (sec.id === 'discord' && !discordIntro(out)) {
     // not connected: the card above replaces tiles and charts
   } else {
     const kpis = [...(sec.kpis || [])];
     if (sec.id === 'players' && !kpis.includes('ForwardD30Retention')) kpis.push('ForwardD30Retention');
-    if (kpis.length) out.push(h('h2', { class: 'section-title', text: sec.id === 'overview' ? 'ตัวเลขสำคัญ' : 'ตัวเลขหลัก' }), h('div', { class: 'tiles' }, kpis.map(kpiTile)));
-    if (sec.id === 'overview') out.push(h('h2', { class: 'section-title', text: 'สัญญาณที่ควรสนใจ' }), signalsList());
-    if (sec.charts && sec.charts.length) out.push(h('h2', { class: 'section-title', text: 'กราฟ' }), h('div', { class: 'charts' }, sec.charts.map(chartFromSpec)));
+    if (kpis.length) out.push(h('h2', { class: 'section-title', text: sec.id === 'overview' ? tr('ตัวเลขสำคัญ') : tr('ตัวเลขหลัก') }), h('div', { class: 'tiles' }, kpis.map(kpiTile)));
+    if (sec.id === 'overview') out.push(h('h2', { class: 'section-title', text: tr('สัญญาณที่ควรสนใจ') }), signalsList());
+    if (sec.charts && sec.charts.length) out.push(h('h2', { class: 'section-title', text: tr('กราฟ') }), h('div', { class: 'charts' }, sec.charts.map(chartFromSpec)));
   }
   view.replaceChildren(...out);
   hideTip();
   draws.forEach((d) => d());
+}
+
+function updateTitle() {
+  const name = state.live && state.live.game && state.live.game.name;
+  document.title = name ? tr('แดชบอร์ด {name}', { name }) : tr('แดชบอร์ดเกม Slime Rebirth');
 }
 
 function updateLive() {
@@ -887,7 +914,7 @@ function updateLive() {
   liveDraws.forEach((d) => d());
   if (state.live && state.live.game && state.live.game.name) {
     $('#game-name').textContent = state.live.game.name;
-    document.title = `แดชบอร์ด ${state.live.game.name}`;
+    updateTitle();
   }
 }
 
@@ -897,19 +924,19 @@ function updateLive() {
 function renderNotes() {
   const notes = $('#notes');
   const out = [];
-  if (state.dash && state.dash.stale) out.push(h('div', { class: 'note' }, 'ข้อมูลที่เห็นเป็นของเก่า ระบบกำลังดึงข้อมูลใหม่อยู่เบื้องหลัง เดี๋ยวจะอัปเดตให้เอง'));
-  if (state.loadError) out.push(h('div', { class: 'note err' }, icon('critical', 14), `ดึงข้อมูลไม่สำเร็จ (${state.loadError}) ${state.dash ? 'กำลังแสดงข้อมูลเดิม' : ''}`));
+  if (state.dash && state.dash.stale) out.push(h('div', { class: 'note' }, tr('ข้อมูลที่เห็นเป็นของเก่า ระบบกำลังดึงข้อมูลใหม่อยู่เบื้องหลัง เดี๋ยวจะอัปเดตให้เอง')));
+  if (state.loadError) out.push(h('div', { class: 'note err' }, icon('critical', 14), tr('ดึงข้อมูลไม่สำเร็จ ({err})', { err: tr(state.loadError) }) + (state.dash ? ' ' + tr('กำลังแสดงข้อมูลเดิม') : '')));
   const errs = state.dash && state.dash.errors ? Object.keys(state.dash.errors) : [];
-  if (errs.length) out.push(h('div', { class: 'note' }, icon('warning', 14), `ข้อมูลบางส่วนดึงไม่ได้ (${errs.length} รายการ): ${errs.slice(0, 6).map((k) => (METRICS[k] ? METRICS[k].name : k)).join(', ')}${errs.length > 6 ? '...' : ''}`));
-  if (state.staticMode && state.dash && state.days !== 30) out.push(h('div', { class: 'note' }, 'ช่วงเวลาที่เลือกใช้กับกราฟรายวัน ส่วนกราฟแยกตามประเภท (อุปกรณ์ ประเทศ สินค้า แหล่งที่มา) และ Funnel ใช้ข้อมูล 30 วันล่าสุดเสมอ'));
+  if (errs.length) out.push(h('div', { class: 'note' }, icon('warning', 14), tr('ข้อมูลบางส่วนดึงไม่ได้ ({n} รายการ): {names}', { n: errs.length, names: errs.slice(0, 6).map((k) => (METRICS[k] ? mname(k) : k)).join(', ') + (errs.length > 6 ? '...' : '') })));
+  if (state.staticMode && state.dash && state.days !== 30) out.push(h('div', { class: 'note' }, tr('ช่วงเวลาที่เลือกใช้กับกราฟรายวัน ส่วนกราฟแยกตามประเภท (อุปกรณ์ ประเทศ สินค้า แหล่งที่มา) และ Funnel ใช้ข้อมูล 30 วันล่าสุดเสมอ')));
   notes.replaceChildren(...out);
 }
 
 function renderHeader() {
   const t = state.dash && state.dash.generatedAt ? Date.parse(state.dash.generatedAt) : null;
   const sameDay = t && new Date(t).toDateString() === new Date().toDateString();
-  $('#updated').textContent = (t ? `อัปเดตล่าสุด ${sameDay ? '' : thDateLocal(t) + ' '}${hhmm(t)}` : 'อัปเดตล่าสุด --:--')
-    + (state.staticMode ? ' · Discord และคนเล่นตอนนี้อัปเดตทุก 5–10 นาที · ข้อมูลเกมอื่นทุกชั่วโมง' : '');
+  $('#updated').textContent = (t ? tr('อัปเดตล่าสุด {when}', { when: (sameDay ? '' : thDateLocal(t) + ' ') + hhmm(t) }) : tr('อัปเดตล่าสุด --:--'))
+    + (state.staticMode ? ' · ' + tr('Discord และคนเล่นตอนนี้อัปเดตทุก 5–10 นาที · ข้อมูลเกมอื่นทุกชั่วโมง') : '');
   document.querySelectorAll('.preset').forEach((b) => {
     const on = Number(b.dataset.days) === state.days;
     b.setAttribute('aria-pressed', String(on));
@@ -917,7 +944,7 @@ function renderHeader() {
   });
   const rb = $('#refresh');
   rb.disabled = state.loading;
-  rb.textContent = state.loading ? 'กำลังโหลด...' : 'รีเฟรช';
+  rb.textContent = state.loading ? tr('กำลังโหลด...') : tr('รีเฟรช');
   $('#main').classList.toggle('reloading', state.loading && !!state.dash && !state.quiet);
 }
 
@@ -963,33 +990,51 @@ function applySnapshot() {
   state.liveError = null;
 }
 
-function showGate(errorText) {
+/* ---- language switch (header + password gate) ---- */
+const LANG_BUTTONS = [['th', /*keep*/ 'ไทย'], ['en', 'EN'], ['ja', '日本語']]; // always written in their own language
+function langSwitch() {
+  const wrap = h('div', { class: 'lang-switch', role: 'group', 'aria-label': tr('ภาษา') });
+  for (const [code, label] of LANG_BUTTONS) {
+    wrap.append(h('button', { type: 'button', class: 'btn lang-btn', lang: code, 'aria-pressed': String(getLang() === code), text: label, onclick: () => setLang(code) }));
+  }
+  return wrap;
+}
+function renderLangSwitch() {
+  const host = $('#lang-switch');
+  host.setAttribute('aria-label', tr('ภาษา'));
+  host.replaceChildren(...langSwitch().children);
+}
+
+function showGate(errorRaw, keep) {
+  state.gateError = errorRaw || '';
   $('#tabs').hidden = true;
   $('.filters').hidden = true;
-  const input = h('input', { type: 'password', id: 'pw', autocomplete: 'current-password', 'aria-label': 'รหัสผ่าน' });
+  const input = h('input', { type: 'password', id: 'pw', autocomplete: 'current-password', 'aria-label': tr('รหัสผ่าน'), value: keep ? keep.value : '' });
   // Eye button: show what was typed, so a typo is easy to spot.
-  const eye = h('button', { type: 'button', class: 'btn pw-eye', 'aria-pressed': 'false', 'aria-label': 'แสดงรหัสผ่าน', text: '👁 แสดง' });
+  const eye = h('button', { type: 'button', class: 'btn pw-eye', 'aria-pressed': 'false', 'aria-label': tr('แสดงรหัสผ่าน'), text: tr('👁 แสดง') });
+  if (keep && keep.shown) { input.type = 'text'; eye.setAttribute('aria-pressed', 'true'); eye.setAttribute('aria-label', tr('ซ่อนรหัสผ่าน')); eye.textContent = tr('🙈 ซ่อน'); }
   eye.addEventListener('click', () => {
     const show = input.type === 'password';
     input.type = show ? 'text' : 'password';
     eye.setAttribute('aria-pressed', String(show));
-    eye.setAttribute('aria-label', show ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน');
-    eye.textContent = show ? '🙈 ซ่อน' : '👁 แสดง';
+    eye.setAttribute('aria-label', show ? tr('ซ่อนรหัสผ่าน') : tr('แสดงรหัสผ่าน'));
+    eye.textContent = show ? tr('🙈 ซ่อน') : tr('👁 แสดง');
     input.focus();
   });
-  const remember = h('input', { type: 'checkbox', id: 'remember' });
-  const err = h('div', { class: 'gate-err', role: 'alert', text: errorText || '' });
-  const btn = h('button', { type: 'submit', class: 'btn', text: 'เปิดดูข้อมูล' });
+  const remember = h('input', { type: 'checkbox', id: 'remember', checked: keep && keep.remember });
+  const err = h('div', { class: 'gate-err', role: 'alert', text: tr(errorRaw || '') });
+  const btn = h('button', { type: 'submit', class: 'btn', text: tr('เปิดดูข้อมูล') });
   const form = h('form', { class: 'card gate' },
-    h('h2', { text: 'ใส่รหัสผ่านเพื่อดูแดชบอร์ด' }),
-    h('p', { text: 'ข้อมูลของเกมถูกเข้ารหัสไว้ เฉพาะคนที่มีรหัสผ่านเท่านั้นที่เปิดดูได้' }),
+    h('div', { class: 'gate-lang' }, langSwitch()),
+    h('h2', { text: tr('ใส่รหัสผ่านเพื่อดูแดชบอร์ด') }),
+    h('p', { text: tr('ข้อมูลของเกมถูกเข้ารหัสไว้ เฉพาะคนที่มีรหัสผ่านเท่านั้นที่เปิดดูได้') }),
     h('div', { class: 'pw-row' }, input, eye),
-    h('label', null, remember, 'จำรหัสผ่านไว้ในเครื่องนี้ (อย่าเลือกบนเครื่องที่ใช้ร่วมกับคนอื่น)'),
+    h('label', null, remember, tr('จำรหัสผ่านไว้ในเครื่องนี้ (อย่าเลือกบนเครื่องที่ใช้ร่วมกับคนอื่น)')),
     btn, err);
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     if (!input.value) return;
-    btn.disabled = true; btn.textContent = 'กำลังเปิด...'; err.textContent = '';
+    btn.disabled = true; btn.textContent = tr('กำลังเปิด...'); err.textContent = '';
     try {
       state.snapshot = await fetchSnapshot(input.value);
       state.password = input.value;
@@ -997,15 +1042,17 @@ function showGate(errorText) {
       if (remember.checked) localStorage.setItem(PW_KEY, input.value);
       unlocked();
     } catch (e) {
-      err.textContent = e.message || 'เปิดไม่สำเร็จ';
-      btn.disabled = false; btn.textContent = 'เปิดดูข้อมูล';
+      state.gateError = e.message || /*raw*/ 'เปิดไม่สำเร็จ';
+      err.textContent = tr(state.gateError);
+      btn.disabled = false; btn.textContent = tr('เปิดดูข้อมูล');
     }
   });
   view.replaceChildren(form);
-  input.focus();
+  if (keep) { if (keep.focus) input.focus(); } else input.focus();
 }
 
 function unlocked() {
+  state.gateError = null;
   $('#tabs').hidden = false;
   $('.filters').hidden = false;
   applySnapshot();
@@ -1040,7 +1087,7 @@ async function loadDash({ refresh = false, quiet = false } = {}) {
     if (data.stale && state.staleTries < 8) { state.staleTries++; state.staleTimer = setTimeout(() => loadDash({ quiet: true }), 20000); } else if (!data.stale) state.staleTries = 0;
   } catch (e) {
     if (token !== state.token) return;
-    state.loadError = e.message || 'ไม่ทราบสาเหตุ';
+    state.loadError = e.message || /*raw*/ 'ไม่ทราบสาเหตุ';
   }
   state.loading = false; state.quiet = false;
   renderHeader(); renderNotes(); renderView();
@@ -1058,7 +1105,7 @@ async function loadLive() {
 
 const extra = createExtra({
   h, s, $, state, view, nf, fmt, sci, plain, pctText, icon, showTip, hideTip, chartCard, scope, lineChart, stackChart, barRows, emptyChart, message, loadingBox,
-  hourTicks, dayTicks, localDayTicks, thDateUTC, thDateLocal, thDateTimeLocal, thYmd, ymdToMs, hhmm, pad2, agoText, DAY,
+  hourTicks, dayTicks, localDayTicks, thDateUTC, thDateLocal, thDateFullLocal, thDateTimeLocal, thYmd, ymdToMs, hhmm, pad2, agoText, labelOf, DAY,
   rerender: () => renderView(),
   currentId,
 });
@@ -1070,23 +1117,37 @@ async function boot() {
   // On this PC (node server.mjs) the page talks to /api; anywhere else (GitHub Pages) it reads data.enc.
   state.staticMode = !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 
-  const presets = $('#presets');
+  await ready; // dictionaries (i18n-metrics.js is optional)
+  translateStatic();
+  updateTitle();
   const ranges = state.staticMode ? [7, 30, 90, 0] : [7, 30, 60, 90];
-  for (const d of ranges) {
-    presets.append(h('button', { type: 'button', class: 'preset', 'data-days': d, 'aria-pressed': String(d === state.days), onclick: () => {
+  const renderPresets = () => {
+    $('#presets').replaceChildren(...ranges.map((d) => h('button', { type: 'button', class: 'preset', 'data-days': d, 'aria-pressed': String(d === state.days), onclick: () => {
       if (state.days === d) return;
       state.days = d; state.staleTries = 0;
       loadDash();
-    } }, h('span', { class: 'chk', 'aria-hidden': 'true' }), d ? `${d} วัน` : 'ทั้งหมด'));
-  }
+    } }, h('span', { class: 'chk', 'aria-hidden': 'true' }), d ? tr('{d} วัน', { d }) : tr('ทั้งหมด'))));
+  };
+  const lockBtn = state.staticMode ? h('button', { type: 'button', class: 'btn', onclick: () => {
+    sessionStorage.removeItem(PW_KEY); localStorage.removeItem(PW_KEY); location.reload();
+  } }) : null;
+  const labelLock = () => { if (lockBtn) { lockBtn.textContent = tr('ล็อก'); lockBtn.title = tr('ลบรหัสผ่านที่จำไว้ในเครื่องนี้'); } };
+  const renderTabs = () => $('#tabs').replaceChildren(...SECTIONS.map((sec) => h('a', { class: 'tab', href: '#' + sec.id, 'data-id': sec.id, text: tr(sec.title) })));
+  renderPresets(); labelLock(); renderTabs(); renderLangSwitch();
   $('#refresh').addEventListener('click', () => { state.staleTries = 0; loadDash({ refresh: true }); });
-  if (state.staticMode) {
-    $('.filters').append(h('button', { type: 'button', class: 'btn', text: 'ล็อก', title: 'ลบรหัสผ่านที่จำไว้ในเครื่องนี้', onclick: () => {
-      sessionStorage.removeItem(PW_KEY); localStorage.removeItem(PW_KEY); location.reload();
-    } }));
-  }
-  const tabs = $('#tabs');
-  for (const sec of SECTIONS) tabs.append(h('a', { class: 'tab', href: '#' + sec.id, 'data-id': sec.id, text: sec.title }));
+  if (lockBtn) $('.filters').append(lockBtn);
+  // Language change: translate everything from the data already in memory (no refetch, no new password prompt).
+  window.addEventListener('langchange', () => {
+    translateStatic(); updateTitle();
+    renderPresets(); labelLock(); renderTabs(); renderLangSwitch();
+    if (state.staticMode && !state.snapshot) {
+      const pw = $('#pw');
+      if (pw) showGate(state.gateError, { value: pw.value, remember: $('#remember').checked, shown: pw.type === 'text', focus: document.activeElement === pw });
+      return;
+    }
+    renderHeader(); renderNotes(); renderView(); updateLive();
+    extra.onLang();
+  });
   window.addEventListener('hashchange', () => { if (!state.staticMode || state.snapshot) { renderView(); window.scrollTo(0, 0); } });
   let rt = null, lastW = 0;
   window.addEventListener('resize', () => {
@@ -1098,7 +1159,7 @@ async function boot() {
   if (state.staticMode) {
     const saved = sessionStorage.getItem(PW_KEY) || localStorage.getItem(PW_KEY);
     if (saved) {
-      view.replaceChildren(loadingBox('กำลังเปิดข้อมูล...'));
+      view.replaceChildren(loadingBox(tr('กำลังเปิดข้อมูล...')));
       try { state.snapshot = await fetchSnapshot(saved); state.password = saved; unlocked(); } catch (e) { showGate(e.message); }
     } else showGate();
     // pick up new snapshots (every 5-10 min) without a page reload; redraw only when something changed

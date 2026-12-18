@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>แดชบอร์ดเกม Slime Rebirth</title>
+  <title data-i18n="แดชบอร์ดเกม Slime Rebirth">แดชบอร์ดเกม Slime Rebirth</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,15 +12,16 @@
     <div class="top-row">
       <div class="title-block">
         <h1 id="game-name">Slime Rebirth</h1>
-        <p class="updated" id="updated">อัปเดตล่าสุด --:--</p>
+        <p class="updated" id="updated" data-i18n="อัปเดตล่าสุด --:--">อัปเดตล่าสุด --:--</p>
       </div>
-      <div class="filters" role="group" aria-label="ช่วงเวลา">
-        <span class="filters-label">ดูย้อนหลัง</span>
+      <div class="filters" role="group" aria-label="ช่วงเวลา" data-i18n-aria="ช่วงเวลา">
+        <span class="filters-label" data-i18n="ดูย้อนหลัง">ดูย้อนหลัง</span>
         <div class="presets" id="presets"></div>
-        <button type="button" class="btn" id="refresh">รีเฟรช</button>
+        <button type="button" class="btn" id="refresh" data-i18n="รีเฟรช">รีเฟรช</button>
+        <div class="lang-switch" id="lang-switch" role="group" aria-label="ภาษา" data-i18n-aria="ภาษา"></div>
       </div>
     </div>
-    <nav class="tabs" id="tabs" aria-label="หมวดหมู่"></nav>
+    <nav class="tabs" id="tabs" aria-label="หมวดหมู่" data-i18n-aria="หมวดหมู่"></nav>
   </header>
   <main id="main" tabindex="-1">
     <div id="notes" class="notes" aria-live="polite"></div>
