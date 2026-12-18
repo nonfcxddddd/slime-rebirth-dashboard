@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>แดชบอร์ดเกม Slime Rebirth</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="top-row">
+      <div class="title-block">
+        <h1 id="game-name">Slime Rebirth</h1>
+        <p class="updated" id="updated">อัปเดตล่าสุด --:--</p>
+      </div>
+      <div class="filters" role="group" aria-label="ช่วงเวลา">
+        <span class="filters-label">ดูย้อนหลัง</span>
+        <div class="presets" id="presets"></div>
+        <button type="button" class="btn" id="refresh">รีเฟรช</button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="หมวดหมู่"></nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <div id="notes" class="notes" aria-live="polite"></div>
+    <div id="view"></div>
+  </main>
+  <div id="tooltip" class="tooltip" role="status" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

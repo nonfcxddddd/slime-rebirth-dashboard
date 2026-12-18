@@ -1,0 +1,6 @@
+# secrets and plain-text data never go to GitHub
+.env
+data/
+site/
+.claude/
+node_modules/
