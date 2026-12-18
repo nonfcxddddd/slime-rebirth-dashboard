@@ -72,9 +72,12 @@ function startFor(m, days) { const ret = retentionDays(m); return daysAgo(Math.m
 
 // Everything the planner decides before any query runs.
 export async function plan({ maxQueries, eventCap }) {
-  const catalog = readJson('data/catalog.json');
-  const probe = readJson('data/probe.json');
-  const withData = new Set(probe.filter((p) => p.ok && p.points > 0).map((p) => p.metric));
+  // The catalog is Roblox's list of metrics and dimensions (no game numbers), so it lives in git.
+  // data/probe.json (local only) says which metrics have data; without it every metric is tried and the
+  // totals step below drops the empty ones before any breakdown is queried.
+  const catalog = readJson('src/analytics-catalog.json');
+  const probe = fs.existsSync(new URL('data/probe.json', HERE)) ? readJson('data/probe.json') : null;
+  const withData = new Set(probe ? probe.filter((p) => p.ok && p.points > 0).map((p) => p.metric) : catalog.map((m) => m.metric));
   const cat = new Map();
   for (const m of catalog) if (!cat.has(m.metric)) cat.set(m.metric, m);
   const dimsOf = (metric) => (cat.get(metric) ? cat.get(metric).dimensions.filter((d) => !d.filterOnly).map((d) => d.name) : []);
@@ -100,12 +103,6 @@ export async function buildExplore({ maxQueries = 340, eventCap = 40, log = cons
   const started = Date.now();
   const P = await plan({ maxQueries, eventCap });
   const econPlanned = 12;
-  const budget = Math.max(0, maxQueries - P.fixed - econPlanned - eventCap);
-  const cards = P.cards.slice(0, budget);
-  const dropped = P.cards.slice(budget);
-  log(`plan: ${P.totals.length} totals + ${cards.length}/${P.cards.length} breakdown cards + ${econPlanned} economy + up to ${eventCap} custom events + ${P.fixed - P.totals.length} misc`
-    + ` = about ${P.fixed + cards.length + econPlanned + eventCap} queries (limit ${maxQueries})`);
-  if (dropped.length) log(`over budget, skipped ${dropped.length} cards: ${[...new Set(dropped.map((c) => c.metric))].join(', ')}`);
 
   const from = daysAgo(CARD_DAYS).slice(0, 10);
   const to = daysAgo(1).slice(0, 10);
@@ -128,6 +125,15 @@ export async function buildExplore({ maxQueries = 340, eventCap = 40, log = cons
     if (r.values[0]) explore.totals[metric] = r.values[0].dataPoints.map((p) => ({ t: day(p.time), v: rnd(p.value) }));
   }));
   log(`totals: ${Object.keys(explore.totals).length} metrics (${state.queries} queries so far)`);
+
+  // Only metrics that returned data get breakdowns; the rest of the budget goes to cards in priority order.
+  const hasData = (metric) => (explore.totals[metric] || []).some((p) => p.v);
+  const wanted = P.cards.filter((c) => hasData(c.metric) || /CohortRetention$/.test(c.metric));
+  const budget = Math.max(0, maxQueries - state.queries - (P.fixed - P.totals.length) - econPlanned - eventCap);
+  const cards = wanted.slice(0, budget);
+  const dropped = wanted.slice(budget);
+  log(`plan: ${cards.length}/${wanted.length} breakdown cards + ${econPlanned} economy + up to ${eventCap} custom events (limit ${maxQueries} queries)`);
+  if (dropped.length) log(`over budget, skipped ${dropped.length} cards: ${[...new Set(dropped.map((c) => c.metric))].join(', ')}`);
 
   // 2. breakdown cards
   const raw = new Map(); // id -> { metric, dim, series: [{key,label,points}] }

@@ -14,7 +14,7 @@ if (!password) { console.error('DASHBOARD_PASSWORD is empty'); process.exit(1); 
 
 const outDir = path.resolve(process.env.SCAN_DIR || path.join(root, 'scan'));
 const { explore, stats } = await buildExplore({
-  maxQueries: Number(process.env.DEEP_MAX_QUERIES) || 520,
+  maxQueries: Number(process.env.DEEP_MAX_QUERIES) || 600,
   eventCap: Number(process.env.DEEP_EVENT_CAP) || 80,
 });
 fs.mkdirSync(outDir, { recursive: true });

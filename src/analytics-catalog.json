@@ -1,0 +1,6624 @@
+[
+ {
+  "section": "Retention",
+  "label": "Day 1 retention",
+  "metric": "ForwardD1Retention",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AcquisitionSource",
+    "filterOnly": false
+   },
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "FirstPlayAcquisitionSource",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "UserO18Eligibility",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationAccountAge",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationEngagementLevel",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Retention",
+  "label": "Day 7 retention",
+  "metric": "ForwardD7Retention",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AcquisitionSource",
+    "filterOnly": false
+   },
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "FirstPlayAcquisitionSource",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "UserO18Eligibility",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationAccountAge",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationEngagementLevel",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Retention",
+  "label": "Day 30 retention",
+  "metric": "ForwardD30Retention",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AcquisitionSource",
+    "filterOnly": false
+   },
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "FirstPlayAcquisitionSource",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "UserO18Eligibility",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationAccountAge",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationEngagementLevel",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Retention",
+  "label": "Daily cohort retention",
+  "metric": "DailyCohortRetention",
+  "granularities": [
+   "None",
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AcquisitionSource",
+    "filterOnly": true
+   },
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": true
+   },
+   {
+    "name": "CohortDay",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": true
+   },
+   {
+    "name": "FirstPlayAcquisitionSource",
+    "filterOnly": true
+   },
+   {
+    "name": "Gender",
+    "filterOnly": true
+   },
+   {
+    "name": "Locale",
+    "filterOnly": true
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": true
+   },
+   {
+    "name": "Platform",
+    "filterOnly": true
+   },
+   {
+    "name": "UserSegmentationAccountAge",
+    "filterOnly": true
+   },
+   {
+    "name": "UserSegmentationActivationStatus",
+    "filterOnly": true
+   },
+   {
+    "name": "UserSegmentationEngagementLevel",
+    "filterOnly": true
+   },
+   {
+    "name": "UserSegmentationPayerStatus",
+    "filterOnly": true
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": true
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": true
+   }
+  ]
+ },
+ {
+  "section": "Retention",
+  "label": "Weekly cohort retention",
+  "metric": "WeeklyCohortRetention",
+  "granularities": [
+   "None",
+   "OneWeek"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AcquisitionSource",
+    "filterOnly": true
+   },
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": true
+   },
+   {
+    "name": "CohortWeek",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": true
+   },
+   {
+    "name": "FirstPlayAcquisitionSource",
+    "filterOnly": true
+   },
+   {
+    "name": "Gender",
+    "filterOnly": true
+   },
+   {
+    "name": "Locale",
+    "filterOnly": true
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": true
+   },
+   {
+    "name": "Platform",
+    "filterOnly": true
+   },
+   {
+    "name": "UserSegmentationAccountAge",
+    "filterOnly": true
+   },
+   {
+    "name": "UserSegmentationActivationStatus",
+    "filterOnly": true
+   },
+   {
+    "name": "UserSegmentationEngagementLevel",
+    "filterOnly": true
+   },
+   {
+    "name": "UserSegmentationPayerStatus",
+    "filterOnly": true
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": true
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": true
+   }
+  ]
+ },
+ {
+  "section": "Retention",
+  "label": "Stickiness (DAU/MAU)",
+  "metric": "DauMauStickiness",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "FirstPlayAcquisitionSource",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "UserO18Eligibility",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationAccountAge",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationEngagementLevel",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Engagement",
+  "label": "Average playtime",
+  "metric": "AveragePlayTimeMinutesPerDAU",
+  "granularities": [
+   "OneDay",
+   "OneWeek",
+   "OneMonth",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "FirstPlayAcquisitionSource",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "UserO18Eligibility",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationAccountAge",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationEngagementLevel",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Engagement",
+  "label": "Average session time",
+  "metric": "AverageSessionLengthMinutes",
+  "granularities": [
+   "OneDay",
+   "OneWeek",
+   "OneMonth",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "FirstPlayAcquisitionSource",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "UserO18Eligibility",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationAccountAge",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationEngagementLevel",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Engagement",
+  "label": "Daily active users",
+  "metric": "DailyActiveUsers",
+  "granularities": [
+   "OneDay",
+   "OneWeek",
+   "OneMonth",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AcquisitionSource",
+    "filterOnly": false
+   },
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "FirstPlayAcquisitionSource",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "UserO18Eligibility",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationAccountAge",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationEngagementLevel",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Engagement",
+  "label": "Monthly active users",
+  "metric": "MonthlyActiveUsers",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "FirstPlayAcquisitionSource",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "UserO18Eligibility",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationAccountAge",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationEngagementLevel",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Engagement",
+  "label": "Playtime",
+  "metric": "TotalPlayTimeHours",
+  "granularities": [
+   "OneDay",
+   "OneWeek",
+   "OneMonth",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "FirstPlayAcquisitionSource",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "UserO18Eligibility",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationAccountAge",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationEngagementLevel",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Engagement",
+  "label": "New user first session retention",
+  "metric": "TotalSessionsEndedInBucket",
+  "granularities": [
+   "OneDay",
+   "OneWeek",
+   "OneMonth",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "SessionTimeBucket",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationAccountAge",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationEngagementLevel",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Engagement",
+  "label": "Sessions",
+  "metric": "Visits",
+  "granularities": [
+   "OneDay",
+   "OneWeek",
+   "OneMonth",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "FirstPlayAcquisitionSource",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "UserO18Eligibility",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationAccountAge",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationEngagementLevel",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Monetization",
+  "label": "Average revenue per paying user (ARPPU)",
+  "metric": "AverageRevenuePerPayingUser",
+  "granularities": [
+   "OneDay",
+   "OneWeek",
+   "OneMonth",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "UserO18Eligibility",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationAccountAge",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationEngagementLevel",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Monetization",
+  "label": "Average revenue per DAU (ARPDAU)",
+  "metric": "AverageRevenuePerUser",
+  "granularities": [
+   "OneDay",
+   "OneWeek",
+   "OneMonth",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "UserO18Eligibility",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationAccountAge",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationEngagementLevel",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Monetization",
+  "label": "Revenue",
+  "metric": "DailyRevenue",
+  "granularities": [
+   "OneDay",
+   "OneWeek",
+   "OneMonth",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "BalanceType",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "RevenueSource",
+    "filterOnly": false
+   },
+   {
+    "name": "UserO18Eligibility",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationAccountAge",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationEngagementLevel",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Monetization",
+  "label": "Robux Spent (Realtime)",
+  "metric": "ItemMonetizationRevenue",
+  "granularities": [
+   "OneHour",
+   "OneDay",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "CollectibleItemTargetType",
+    "filterOnly": false
+   },
+   {
+    "name": "CollectibleItemTargetTypeId",
+    "filterOnly": false
+   },
+   {
+    "name": "CollectibleItemType",
+    "filterOnly": false
+   },
+   {
+    "name": "ProductKey",
+    "filterOnly": false
+   },
+   {
+    "name": "ProductType",
+    "filterOnly": false
+   },
+   {
+    "name": "SalesLocation",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Monetization",
+  "label": "Paying users",
+  "metric": "PayingUsers",
+  "granularities": [
+   "OneDay",
+   "OneWeek",
+   "OneMonth",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "UserO18Eligibility",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationAccountAge",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationEngagementLevel",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Monetization",
+  "label": "Payer conversion rate",
+  "metric": "PayingUsersCVR",
+  "granularities": [
+   "OneDay",
+   "OneWeek",
+   "OneMonth",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "UserO18Eligibility",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationAccountAge",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationEngagementLevel",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Acquisition",
+  "label": "Users detail page CTR",
+  "metric": "ClickCVR",
+  "granularities": [
+   "OneDay",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AcquisitionSource",
+    "filterOnly": false
+   },
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Acquisition",
+  "label": "Play rate per unique user",
+  "metric": "EndToEndCVR",
+  "granularities": [
+   "OneDay",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AcquisitionSource",
+    "filterOnly": false
+   },
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Acquisition",
+  "label": "Users impression CTR",
+  "metric": "ImpressionCVR",
+  "granularities": [
+   "OneDay",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AcquisitionSource",
+    "filterOnly": false
+   },
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Acquisition",
+  "label": "Qualified play through rate per user",
+  "metric": "QualifiedEndToEndCVR",
+  "granularities": [
+   "OneDay",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AcquisitionSource",
+    "filterOnly": false
+   },
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Acquisition",
+  "label": "Unique users with qualified plays",
+  "metric": "QualifiedUniqueUsersWithPlaySessions",
+  "granularities": [
+   "OneDay",
+   "None",
+   "OneWeek"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AcquisitionSource",
+    "filterOnly": false
+   },
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "FunnelSource",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Acquisition",
+  "label": "Users with detail page visits",
+  "metric": "UniqueUsersWithClicks",
+  "granularities": [
+   "OneDay",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AcquisitionSource",
+    "filterOnly": false
+   },
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Acquisition",
+  "label": "Unique users with impressions",
+  "metric": "UniqueUsersWithImpressions",
+  "granularities": [
+   "OneDay",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AcquisitionSource",
+    "filterOnly": false
+   },
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Acquisition",
+  "label": "Unique users with plays",
+  "metric": "UniqueUsersWithPlaySessions",
+  "granularities": [
+   "OneDay",
+   "None",
+   "OneWeek"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AcquisitionSource",
+    "filterOnly": false
+   },
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "FunnelSource",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformActivationStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "UserSegmentationPlatformSpenderStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Home recommendation signals",
+  "label": "Play through rate",
+  "metric": "RFYPlayThroughRate",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Home recommendation signals",
+  "label": "First play bounce rate (0-60s)",
+  "metric": "RFYDuration0To60",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Home recommendation signals",
+  "label": "First play bounce rate (61-180s)",
+  "metric": "RFYDuration61To180",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Home recommendation signals",
+  "label": "Play days per user (days 2-7)",
+  "metric": "RFYD2To7PlayDays",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Home recommendation signals",
+  "label": "Play days per user (days 8-28)",
+  "metric": "RFYD8To28PlayDays",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Home recommendation signals",
+  "label": "Playtime per user (day 1)",
+  "metric": "RFYD1Playtime",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Home recommendation signals",
+  "label": "Playtime per user (days 2-7)",
+  "metric": "RFYD2To7Playtime",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Home recommendation signals",
+  "label": "Playtime per user (days 8-28)",
+  "metric": "RFYD8To28Playtime",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Home recommendation signals",
+  "label": "Intentional co-play days per user (day 1)",
+  "metric": "RFYD1CoplayDays",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Home recommendation signals",
+  "label": "Intentional co-play days per user (days 2-7)",
+  "metric": "RFYD2To7CoplayDays",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Home recommendation signals",
+  "label": "Intentional co-play days per user (days 8-28)",
+  "metric": "RFYD8To28CoplayDays",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Home recommendation signals",
+  "label": "Qualified play sessions per user (day 1)",
+  "metric": "RFYD1QualifiedPlaySessions",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Home recommendation signals",
+  "label": "Qualified play sessions per user (days 2-7)",
+  "metric": "RFYD2To7QualifiedPlaySessions",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Home recommendation signals",
+  "label": "Qualified play sessions per user (days 8-28)",
+  "metric": "RFYD8To28QualifiedPlaySessions",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Home recommendation signals",
+  "label": "Spend days per user (day 1)",
+  "metric": "RFYD1SpendDay",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Home recommendation signals",
+  "label": "Spend days per user (days 2-7)",
+  "metric": "RFYD2To7SpendDays",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Home recommendation signals",
+  "label": "Spend days per user (days 8-28)",
+  "metric": "RFYD8To28SpendDays",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Home recommendation signals",
+  "label": "Robux spent per user (day 1)",
+  "metric": "RFYD1RobuxSpend",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Home recommendation signals",
+  "label": "Robux spent per user (days 2-7)",
+  "metric": "RFYD2To7RobuxSpend",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Home recommendation signals",
+  "label": "Robux spent per user (days 8-28)",
+  "metric": "RFYD8To28RobuxSpend",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroupV2",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Performance & Stability",
+  "label": "Client CPU time",
+  "metric": "ClientCpuTimeAvg",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "ClientCpuTimeCategory",
+    "filterOnly": false
+   },
+   {
+    "name": "ClientCpuTimeSubCategory",
+    "filterOnly": false
+   },
+   {
+    "name": "MemoryGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Place",
+    "filterOnly": false
+   },
+   {
+    "name": "PlaceVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Performance & Stability",
+  "label": "Client crash count",
+  "metric": "ClientCrashCount",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "MemoryGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Place",
+    "filterOnly": false
+   },
+   {
+    "name": "PlaceVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Performance & Stability",
+  "label": "Client crash rate",
+  "metric": "ClientCrashRate15m",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "MemoryGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Place",
+    "filterOnly": false
+   },
+   {
+    "name": "PlaceVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Performance & Stability",
+  "label": "Client frame rate",
+  "metric": "ClientFpsAvg",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "MemoryGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Place",
+    "filterOnly": false
+   },
+   {
+    "name": "PlaceVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Performance & Stability",
+  "label": "Client memory usage",
+  "metric": "ClientMemoryUsageAvg",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "MemoryGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Place",
+    "filterOnly": false
+   },
+   {
+    "name": "PlaceVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Performance & Stability",
+  "label": "Client memory usage percentage",
+  "metric": "ClientMemoryUsagePercentageAvg",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "MemoryGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Place",
+    "filterOnly": false
+   },
+   {
+    "name": "PlaceVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Performance & Stability",
+  "label": "CPU core utilization",
+  "metric": "CpuCoreUtilization",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "Place",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Performance & Stability",
+  "label": "Unexpected out of memory exits",
+  "metric": "OomUnexpectedExits",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "MemoryGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Place",
+    "filterOnly": false
+   },
+   {
+    "name": "PlaceVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Performance & Stability",
+  "label": "Peak concurrent players",
+  "metric": "PeakConcurrentPlayers",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "MemoryGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Place",
+    "filterOnly": false
+   },
+   {
+    "name": "PlaceVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Performance & Stability",
+  "label": "Client API calls in first 60s after join",
+  "metric": "RotraceTotalCalls",
+  "granularities": [
+   "OneDay",
+   "OneHour",
+   "None"
+  ],
+  "retention": "365 days",
+  "dimensions": [
+   {
+    "name": "SimplifiedUrl",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Performance & Stability",
+  "label": "Server CPU time",
+  "metric": "CpuTimeAvg",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "CpuTimeCategory",
+    "filterOnly": false
+   },
+   {
+    "name": "CpuTimeSubCategory",
+    "filterOnly": false
+   },
+   {
+    "name": "Place",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Performance & Stability",
+  "label": "Server crashes",
+  "metric": "ServerCrashCount",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "CrashType",
+    "filterOnly": false
+   },
+   {
+    "name": "Place",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Performance & Stability",
+  "label": "Server frame rate",
+  "metric": "ServerFrameRateAvg",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "Place",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Performance & Stability",
+  "label": "Server memory usage by age",
+  "metric": "MemoryUsageAvg",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay",
+   "None"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "MemoryUsageCategory",
+    "filterOnly": false
+   },
+   {
+    "name": "MemoryUsageSubCategory",
+    "filterOnly": false
+   },
+   {
+    "name": "Place",
+    "filterOnly": false
+   },
+   {
+    "name": "ServerAgeBucket",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Performance & Stability",
+  "label": "Server memory usage",
+  "metric": "MemoryUsageAvg",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay",
+   "None"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "MemoryUsageCategory",
+    "filterOnly": false
+   },
+   {
+    "name": "MemoryUsageSubCategory",
+    "filterOnly": false
+   },
+   {
+    "name": "Place",
+    "filterOnly": false
+   },
+   {
+    "name": "ServerAgeBucket",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Performance & Stability",
+  "label": "Session time",
+  "metric": "SessionDurationSecondsAvg",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "MemoryGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Place",
+    "filterOnly": false
+   },
+   {
+    "name": "PlaceVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Economy",
+  "label": "Average wallet balance",
+  "metric": "EconomyAverageWalletBalance",
+  "granularities": [
+   "OneDay",
+   "OneHour",
+   "OneWeek",
+   "OneMonth",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CurrencyType",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Economy",
+  "label": "Transaction amount",
+  "metric": "EconomyTransactionAmount",
+  "granularities": [
+   "OneDay",
+   "OneHour",
+   "OneWeek",
+   "OneMonth",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CurrencyType",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "FlowType",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "ItemSku",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "TransactionType",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Economy",
+  "label": "Transactions",
+  "metric": "EconomyTransactionCount",
+  "granularities": [
+   "OneDay",
+   "OneHour",
+   "OneWeek",
+   "OneMonth",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CurrencyType",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "FlowType",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "ItemSku",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "TransactionType",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Funnels",
+  "label": "Cohort completion rate",
+  "metric": "FunnelCohortCompletionRate",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": true
+   },
+   {
+    "name": "FunnelName",
+    "filterOnly": true
+   },
+   {
+    "name": "FunnelStep",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": true
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": true
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": true
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": true
+   },
+   {
+    "name": "Platform",
+    "filterOnly": true
+   }
+  ]
+ },
+ {
+  "section": "Funnels",
+  "label": "Session cohort completion rate",
+  "metric": "FunnelCohortSessionCompletionRate",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": true
+   },
+   {
+    "name": "FunnelName",
+    "filterOnly": true
+   },
+   {
+    "name": "FunnelStep",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": true
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": true
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": true
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": true
+   },
+   {
+    "name": "Platform",
+    "filterOnly": true
+   }
+  ]
+ },
+ {
+  "section": "Funnels",
+  "label": "Churn",
+  "metric": "FunnelStepChurnRate",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": true
+   },
+   {
+    "name": "FunnelName",
+    "filterOnly": true
+   },
+   {
+    "name": "FunnelStep",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": true
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": true
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": true
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": true
+   },
+   {
+    "name": "Platform",
+    "filterOnly": true
+   }
+  ]
+ },
+ {
+  "section": "Funnels",
+  "label": "Step completion",
+  "metric": "FunnelStepCompletionRate",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": true
+   },
+   {
+    "name": "FunnelName",
+    "filterOnly": true
+   },
+   {
+    "name": "FunnelStep",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": true
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": true
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": true
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": true
+   },
+   {
+    "name": "Platform",
+    "filterOnly": true
+   }
+  ]
+ },
+ {
+  "section": "Funnels",
+  "label": "Total conversion",
+  "metric": "FunnelStepOverallCompletionRate",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": true
+   },
+   {
+    "name": "FunnelName",
+    "filterOnly": true
+   },
+   {
+    "name": "FunnelStep",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": true
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": true
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": true
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": true
+   },
+   {
+    "name": "Platform",
+    "filterOnly": true
+   }
+  ]
+ },
+ {
+  "section": "Funnels",
+  "label": "Total Sessions",
+  "metric": "FunnelStepTotalCount",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": true
+   },
+   {
+    "name": "FunnelName",
+    "filterOnly": true
+   },
+   {
+    "name": "FunnelStep",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": true
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": true
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": true
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": true
+   },
+   {
+    "name": "Platform",
+    "filterOnly": true
+   }
+  ]
+ },
+ {
+  "section": "Funnels",
+  "label": "Churn",
+  "metric": "FunnelUserChurnRate",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": true
+   },
+   {
+    "name": "FunnelName",
+    "filterOnly": true
+   },
+   {
+    "name": "FunnelStep",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": true
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": true
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": true
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": true
+   },
+   {
+    "name": "Platform",
+    "filterOnly": true
+   }
+  ]
+ },
+ {
+  "section": "Funnels",
+  "label": "Total conversion",
+  "metric": "FunnelUserOverallCompletionRate",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": true
+   },
+   {
+    "name": "FunnelName",
+    "filterOnly": true
+   },
+   {
+    "name": "FunnelStep",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": true
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": true
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": true
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": true
+   },
+   {
+    "name": "Platform",
+    "filterOnly": true
+   }
+  ]
+ },
+ {
+  "section": "Funnels",
+  "label": "Step completion",
+  "metric": "FunnelUserStepCompletionRate",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": true
+   },
+   {
+    "name": "FunnelName",
+    "filterOnly": true
+   },
+   {
+    "name": "FunnelStep",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": true
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": true
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": true
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": true
+   },
+   {
+    "name": "Platform",
+    "filterOnly": true
+   }
+  ]
+ },
+ {
+  "section": "Funnels",
+  "label": "Total users",
+  "metric": "FunnelUserTotalCount",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": true
+   },
+   {
+    "name": "FunnelName",
+    "filterOnly": true
+   },
+   {
+    "name": "FunnelStep",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": true
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": true
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": true
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": true
+   },
+   {
+    "name": "Platform",
+    "filterOnly": true
+   }
+  ]
+ },
+ {
+  "section": "Journeys",
+  "label": "Total journey users",
+  "metric": "JourneyTotalUsers",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyName",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Journeys",
+  "label": "Total journey sessions",
+  "metric": "JourneyEntryTransitions",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyName",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Journeys",
+  "label": "Users who reached the final stage",
+  "metric": "JourneyCompletionUsers",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyName",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Journeys",
+  "label": "Sessions that reached the final stage",
+  "metric": "JourneyLastStageTransitions",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyName",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Journeys",
+  "label": "Users by transition",
+  "metric": "JourneyTransitionCountUser",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "FromNode",
+    "filterOnly": false
+   },
+   {
+    "name": "FromStage",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyName",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "ToNode",
+    "filterOnly": false
+   },
+   {
+    "name": "ToStage",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Journeys",
+  "label": "Transitions",
+  "metric": "JourneyTransitionCount",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "FromNode",
+    "filterOnly": false
+   },
+   {
+    "name": "FromStage",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyName",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "ToNode",
+    "filterOnly": false
+   },
+   {
+    "name": "ToStage",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Journeys",
+  "label": "User share of source node",
+  "metric": "JourneyUserPctOfSource",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "FromNode",
+    "filterOnly": false
+   },
+   {
+    "name": "FromStage",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyName",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "ToNode",
+    "filterOnly": false
+   },
+   {
+    "name": "ToStage",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Journeys",
+  "label": "Session share of source node",
+  "metric": "JourneyTransitionPctOfSource",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "FromNode",
+    "filterOnly": false
+   },
+   {
+    "name": "FromStage",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyName",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "ToNode",
+    "filterOnly": false
+   },
+   {
+    "name": "ToStage",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Journeys",
+  "label": "User share of journey start",
+  "metric": "JourneyUserPctOfStart",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "FromNode",
+    "filterOnly": false
+   },
+   {
+    "name": "FromStage",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyName",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "ToNode",
+    "filterOnly": false
+   },
+   {
+    "name": "ToStage",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Journeys",
+  "label": "Session share of journey start",
+  "metric": "JourneyTransitionPctOfStart",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "FromNode",
+    "filterOnly": false
+   },
+   {
+    "name": "FromStage",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyName",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   },
+   {
+    "name": "ToNode",
+    "filterOnly": false
+   },
+   {
+    "name": "ToStage",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Journeys",
+  "label": "Users by stage",
+  "metric": "JourneyStageUserCount",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "FromStage",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyName",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Journeys",
+  "label": "Sessions by stage",
+  "metric": "JourneyStageTransitionCount",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "FromStage",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyName",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Journeys",
+  "label": "Stage churn rate (users)",
+  "metric": "JourneyStageChurnRate",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "FromStage",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyName",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Journeys",
+  "label": "Stage churn rate (sessions)",
+  "metric": "JourneyStageTransitionChurnRate",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "FromStage",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyName",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Journeys",
+  "label": "Users who skipped a stage",
+  "metric": "JourneyStageSkipUserCount",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "FromStage",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyName",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Journeys",
+  "label": "Sessions that skipped a stage",
+  "metric": "JourneyStageSkipTransitionCount",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "FromStage",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyName",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Journeys",
+  "label": "Stage skip rate (users)",
+  "metric": "JourneyStageSkipRate",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "FromStage",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyName",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Journeys",
+  "label": "Stage skip rate (sessions)",
+  "metric": "JourneyStageSkipTransitionRate",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "FromStage",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyName",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Journeys",
+  "label": "Users by node",
+  "metric": "JourneyNodeUserCount",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "FromNode",
+    "filterOnly": false
+   },
+   {
+    "name": "FromStage",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyName",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Journeys",
+  "label": "Sessions by node",
+  "metric": "JourneyNodeTransitionCount",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "FromNode",
+    "filterOnly": false
+   },
+   {
+    "name": "FromStage",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyName",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Journeys",
+  "label": "Node churn (users)",
+  "metric": "JourneyNodeUserChurnCount",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "FromNode",
+    "filterOnly": false
+   },
+   {
+    "name": "FromStage",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyName",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Journeys",
+  "label": "Node churn (sessions)",
+  "metric": "JourneyNodeTransitionChurnCount",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "FromNode",
+    "filterOnly": false
+   },
+   {
+    "name": "FromStage",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyName",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Journeys",
+  "label": "Node churn rate (users)",
+  "metric": "JourneyNodeUserChurnRate",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "FromNode",
+    "filterOnly": false
+   },
+   {
+    "name": "FromStage",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyName",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Journeys",
+  "label": "Node churn rate (sessions)",
+  "metric": "JourneyNodeTransitionChurnRate",
+  "granularities": [
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "FromNode",
+    "filterOnly": false
+   },
+   {
+    "name": "FromStage",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyName",
+    "filterOnly": false
+   },
+   {
+    "name": "JourneyVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Custom Events",
+  "label": "Custom events",
+  "metric": "CustomEventAvgPerUserValue",
+  "granularities": [
+   "OneDay",
+   "OneHour",
+   "OneWeek",
+   "OneMonth",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomEventName",
+    "filterOnly": true
+   },
+   {
+    "name": "CustomField1",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField2",
+    "filterOnly": false
+   },
+   {
+    "name": "CustomField3",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "IsNewUser",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PayerStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Thumbnails",
+  "label": "Average session length by thumbnail",
+  "metric": "ThumbnailAverageSessionLengthMinutes",
+  "granularities": [
+   "OneDay",
+   "OneHour",
+   "None"
+  ],
+  "retention": "30 days",
+  "dimensions": [
+   {
+    "name": "ThumbnailAsset",
+    "filterOnly": false
+   },
+   {
+    "name": "ThumbnailList",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Thumbnails",
+  "label": "Impressions by thumbnail",
+  "metric": "ThumbnailImpressions",
+  "granularities": [
+   "OneDay",
+   "OneHour",
+   "None"
+  ],
+  "retention": "30 days",
+  "dimensions": [
+   {
+    "name": "ThumbnailAsset",
+    "filterOnly": false
+   },
+   {
+    "name": "ThumbnailList",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Thumbnails",
+  "label": "7D Qualified Play Through Rate by Thumbnail (Cumulative)",
+  "metric": "ThumbnailL7QualifiedPTR",
+  "granularities": [
+   "OneDay",
+   "OneHour",
+   "None"
+  ],
+  "retention": "30 days",
+  "dimensions": [
+   {
+    "name": "ThumbnailAsset",
+    "filterOnly": false
+   },
+   {
+    "name": "ThumbnailList",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Thumbnails",
+  "label": "Qualified play through rate by thumbnail",
+  "metric": "ThumbnailQualifiedPTR",
+  "granularities": [
+   "OneDay",
+   "OneHour",
+   "None"
+  ],
+  "retention": "30 days",
+  "dimensions": [
+   {
+    "name": "ThumbnailAsset",
+    "filterOnly": false
+   },
+   {
+    "name": "ThumbnailList",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Thumbnails",
+  "label": "Qualified plays by thumbnail",
+  "metric": "ThumbnailQualifiedPlays",
+  "granularities": [
+   "OneDay",
+   "OneHour",
+   "None"
+  ],
+  "retention": "30 days",
+  "dimensions": [
+   {
+    "name": "ThumbnailAsset",
+    "filterOnly": false
+   },
+   {
+    "name": "ThumbnailList",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Thumbnails",
+  "label": "Winning segments by thumbnail",
+  "metric": "ThumbnailWinningSegments",
+  "granularities": [
+   "OneDay",
+   "OneHour",
+   "None"
+  ],
+  "retention": "30 days",
+  "dimensions": [
+   {
+    "name": "ThumbnailAsset",
+    "filterOnly": false
+   },
+   {
+    "name": "ThumbnailList",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Speech-to-Text",
+  "label": "Audio transcription API responses by status",
+  "metric": "SpeechToTextTranscriptionStatuses",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "SpeechToTextTranscriptionStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Speech-to-Text",
+  "label": "Audio transcription API usage",
+  "metric": "SpeechToTextTranscriptionUsage",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "SpeechToTextTranscriptionStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Text-to-Speech",
+  "label": "Audio generation API asset generation successes",
+  "metric": "TextToSpeechAssetSuccesses",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": []
+ },
+ {
+  "section": "Text-to-Speech",
+  "label": "Audio generation API responses by status",
+  "metric": "TextToSpeechRawAudioErrors",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "TextToSpeechRawAudioStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Text-to-Speech",
+  "label": "Audio generation API usage",
+  "metric": "TextToSpeechRawAudioSuccesses",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "TextToSpeechRawAudioStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Matchmaking",
+  "label": "Categorical custom signal similarity ratio",
+  "metric": "MatchmakingCategoricalCustomSignalsSimilarityRatioAvg",
+  "granularities": [
+   "OneHour",
+   "OneDay",
+   "None"
+  ],
+  "retention": "90 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "MatchmakingCategoricalCustomSignal",
+    "filterOnly": false
+   },
+   {
+    "name": "Place",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Matchmaking",
+  "label": "Numerical custom signal difference",
+  "metric": "MatchmakingNumericCustomSignalsDifferenceAvg",
+  "granularities": [
+   "OneHour",
+   "OneDay",
+   "None"
+  ],
+  "retention": "90 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "MatchmakingNumericCustomSignal",
+    "filterOnly": false
+   },
+   {
+    "name": "Place",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Matchmaking",
+  "label": "Age difference",
+  "metric": "MatchmakingSignalsAgeDifferenceAvg",
+  "granularities": [
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "90 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "Place",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Matchmaking",
+  "label": "Common text chat ratio",
+  "metric": "MatchmakingSignalsCommonChatGroupRatioAvg",
+  "granularities": [
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "90 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "Place",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Matchmaking",
+  "label": "Common device ratio",
+  "metric": "MatchmakingSignalsCommonDeviceTypeRatioAvg",
+  "granularities": [
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "90 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "Place",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Matchmaking",
+  "label": "Common language ratio",
+  "metric": "MatchmakingSignalsCommonLanguageRatioAvg",
+  "granularities": [
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "90 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "Place",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Matchmaking",
+  "label": "Estimated ping",
+  "metric": "MatchmakingSignalsEstimatePingAvg",
+  "granularities": [
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "90 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "Place",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Matchmaking",
+  "label": "Occupancy ratio",
+  "metric": "MatchmakingSignalsOccupancyRatioAvg",
+  "granularities": [
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "90 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "Place",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Matchmaking",
+  "label": "Play history difference",
+  "metric": "MatchmakingSignalsPlayHistoryDifferenceAvg",
+  "granularities": [
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "90 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "Place",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Matchmaking",
+  "label": "Average friends match ratio",
+  "metric": "MatchmakingSignalsPreferredPlayerMatchRatioAvg",
+  "granularities": [
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "90 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "Place",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Matchmaking",
+  "label": "Voice chat ratio",
+  "metric": "MatchmakingSignalsVoiceChatRatioAvg",
+  "granularities": [
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "90 days",
+  "dimensions": [
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Locale",
+    "filterOnly": false
+   },
+   {
+    "name": "Place",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Data Store",
+  "label": "List request quota consumption",
+  "metric": "DataStoreConsumedListRequests",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "DataStoreRequestSource",
+    "filterOnly": false
+   },
+   {
+    "name": "DataStoreTypeV2",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Data Store",
+  "label": "Read request quota consumption",
+  "metric": "DataStoreConsumedReadRequests",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "DataStoreRequestSource",
+    "filterOnly": false
+   },
+   {
+    "name": "DataStoreTypeV2",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Data Store",
+  "label": "Remove request quota consumption",
+  "metric": "DataStoreConsumedRemoveRequests",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "DataStoreRequestSource",
+    "filterOnly": false
+   },
+   {
+    "name": "DataStoreTypeV2",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Data Store",
+  "label": "Write request quota consumption",
+  "metric": "DataStoreConsumedWriteRequests",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "DataStoreRequestSource",
+    "filterOnly": false
+   },
+   {
+    "name": "DataStoreTypeV2",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Data Store",
+  "label": "List quota usage",
+  "metric": "DataStoreListRequests",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "DataStoreTypeV2",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Data Store",
+  "label": "List quota usage",
+  "metric": "DataStoreListRequestsByEndpoint",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "DataStoreOperation",
+    "filterOnly": false
+   },
+   {
+    "name": "DataStoreTypeV2",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Data Store",
+  "label": "Read quota usage",
+  "metric": "DataStoreReadRequests",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "DataStoreTypeV2",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Data Store",
+  "label": "Read quota usage",
+  "metric": "DataStoreReadRequestsByEndpoint",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "DataStoreOperation",
+    "filterOnly": false
+   },
+   {
+    "name": "DataStoreTypeV2",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Data Store",
+  "label": "Remove quota usage",
+  "metric": "DataStoreRemoveRequests",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "DataStoreTypeV2",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Data Store",
+  "label": "Remove quota usage",
+  "metric": "DataStoreRemoveRequestsByEndpoint",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "DataStoreOperation",
+    "filterOnly": false
+   },
+   {
+    "name": "DataStoreTypeV2",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Data Store",
+  "label": "Request count by API and status",
+  "metric": "DataStoreRequests",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "DataStoreOperation",
+    "filterOnly": false
+   },
+   {
+    "name": "DataStoreStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "DataStoreTypeV2",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Data Store",
+  "label": "Request count by API",
+  "metric": "DataStoreRequestsByEndpoint",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "DataStoreOperation",
+    "filterOnly": false
+   },
+   {
+    "name": "DataStoreTypeV2",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Data Store",
+  "label": "Request count by status",
+  "metric": "DataStoreRequestsByStatus",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "DataStoreStatus",
+    "filterOnly": false
+   },
+   {
+    "name": "DataStoreTypeV2",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Data Store",
+  "label": "Storage usage",
+  "metric": "DataStoreStorageUsageBytes",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": []
+ },
+ {
+  "section": "Data Store",
+  "label": "Write quota usage",
+  "metric": "DataStoreWriteRequests",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "DataStoreTypeV2",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Data Store",
+  "label": "Write quota usage",
+  "metric": "DataStoreWriteRequestsByEndpoint",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "DataStoreOperation",
+    "filterOnly": false
+   },
+   {
+    "name": "DataStoreTypeV2",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Memory Stores",
+  "label": "Memory usage",
+  "metric": "MemoryStoreMemoryUsageBytes",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": []
+ },
+ {
+  "section": "Memory Stores",
+  "label": "API request units",
+  "metric": "MemoryStoreRequestUnitsByEndpoint",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "MemoryStoreOperation",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Memory Stores",
+  "label": "Request count by API and status",
+  "metric": "MemoryStoreRequests",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "MemoryStoreOperation",
+    "filterOnly": false
+   },
+   {
+    "name": "MemoryStoreStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Memory Stores",
+  "label": "Request count by API",
+  "metric": "MemoryStoreRequestsByEndpoint",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "MemoryStoreOperation",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Memory Stores",
+  "label": "Request count by status",
+  "metric": "MemoryStoreRequestsByStatus",
+  "granularities": [
+   "OneMinute",
+   "HalfHour",
+   "OneHour",
+   "OneDay"
+  ],
+  "retention": "28 days",
+  "dimensions": [
+   {
+    "name": "MemoryStoreStatus",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Safety",
+  "label": "Total abuse reports",
+  "metric": "TotalAbuseReports",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AbuseCategory",
+    "filterOnly": false
+   },
+   {
+    "name": "AbuseChannel",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Safety",
+  "label": "Abuse report submitters per 1000 playtime hours",
+  "metric": "UniqueAbuseReportSubmittersPer1000PlaytimeHours",
+  "granularities": [
+   "OneDay"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AbuseCategory",
+    "filterOnly": false
+   },
+   {
+    "name": "AbuseChannel",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Advertising",
+  "label": "Impressions",
+  "metric": "AdsPublisherReportingTotalImpressions",
+  "granularities": [
+   "OneDay",
+   "OneHour",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AdFormat",
+    "filterOnly": false
+   },
+   {
+    "name": "AdInstanceName",
+    "filterOnly": false
+   },
+   {
+    "name": "AdPlacementId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdsPublisherReportingDataVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Advertising",
+  "label": "Total revenue",
+  "metric": "AdsPublisherReportingTotalRevenueRobux",
+  "granularities": [
+   "OneDay",
+   "OneHour",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AdFormat",
+    "filterOnly": false
+   },
+   {
+    "name": "AdInstanceName",
+    "filterOnly": false
+   },
+   {
+    "name": "AdPlacementId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdsPublisherReportingDataVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Advertising",
+  "label": "Rewarded video daily unique viewers",
+  "metric": "AdsPublisherReportingVideo2DDailyUniqueViewer",
+  "granularities": [
+   "OneDay",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AdFormat",
+    "filterOnly": false
+   },
+   {
+    "name": "AdInstanceName",
+    "filterOnly": false
+   },
+   {
+    "name": "AdPlacementId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdsPublisherReportingDataVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PlacementType",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Advertising",
+  "label": "Rewarded video earnings per mille (EPM)",
+  "metric": "AdsPublisherReportingVideo2DEpmNoUnvalidatedPc",
+  "granularities": [
+   "OneDay",
+   "OneHour",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AdFormat",
+    "filterOnly": false
+   },
+   {
+    "name": "AdInstanceName",
+    "filterOnly": false
+   },
+   {
+    "name": "AdPlacementId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdRewardId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdsPublisherReportingDataVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PlacementType",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Advertising",
+  "label": "Rewarded video impressions",
+  "metric": "AdsPublisherReportingVideo2DImpressions",
+  "granularities": [
+   "OneDay",
+   "OneHour",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AdFormat",
+    "filterOnly": false
+   },
+   {
+    "name": "AdInstanceName",
+    "filterOnly": false
+   },
+   {
+    "name": "AdPlacementId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdRewardId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdsPublisherReportingDataVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PlacementType",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Advertising",
+  "label": "Rewarded video earnings",
+  "metric": "AdsPublisherReportingVideo2DRevenueRobux",
+  "granularities": [
+   "OneDay",
+   "OneHour",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AdFormat",
+    "filterOnly": false
+   },
+   {
+    "name": "AdInstanceName",
+    "filterOnly": false
+   },
+   {
+    "name": "AdPlacementId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdRewardId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdsPublisherReportingDataVersion",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "PlacementType",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Sponsored Ads",
+  "label": "Sponsored Ads clicks",
+  "metric": "SponsoredAdsClicks",
+  "granularities": [
+   "OneDay",
+   "OneHour",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AdId",
+    "filterOnly": false
+   },
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CampaignId",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Sponsored Ads",
+  "label": "Sponsored Ads impressions",
+  "metric": "SponsoredAdsImpressions",
+  "granularities": [
+   "OneDay",
+   "OneHour",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AdId",
+    "filterOnly": false
+   },
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CampaignId",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Sponsored Ads",
+  "label": "Sponsored Ads spend (USD)",
+  "metric": "SponsoredAdsSpendUsd",
+  "granularities": [
+   "OneDay",
+   "OneHour",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AdId",
+    "filterOnly": false
+   },
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "CampaignId",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Ad Integrations",
+  "label": "Ad integration engaged sessions",
+  "metric": "AdIntegrationSessionsWithAdEngagementByUniverse",
+  "granularities": [
+   "OneDay",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AdIntegrationCampaignId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdIntegrationPlacementId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdIntegrationPricingTier",
+    "filterOnly": false
+   },
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Ad Integrations",
+  "label": "Ad integration ad engagements",
+  "metric": "AdIntegrationAdEngagementsByUniverse",
+  "granularities": [
+   "OneDay",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AdIntegrationCampaignId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdIntegrationPlacementId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdIntegrationPricingTier",
+    "filterOnly": false
+   },
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Ad Integrations",
+  "label": "Ad integration unique users",
+  "metric": "AdIntegrationUniqueUsersByUniverse",
+  "granularities": [
+   "OneDay",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AdIntegrationCampaignId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdIntegrationPlacementId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdIntegrationPricingTier",
+    "filterOnly": false
+   },
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Ad Integrations",
+  "label": "Ad integration unique eligible users",
+  "metric": "AdIntegrationUniqueEligibleUsersByUniverse",
+  "granularities": [
+   "OneDay",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AdIntegrationCampaignId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdIntegrationPlacementId",
+    "filterOnly": false
+   },
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Ad Integrations",
+  "label": "Ad integration reach",
+  "metric": "AdIntegrationReachByUniverse",
+  "granularities": [
+   "OneDay",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AdIntegrationCampaignId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdIntegrationPlacementId",
+    "filterOnly": false
+   },
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Ad Integrations",
+  "label": "Ad integration frequency",
+  "metric": "AdIntegrationFrequencyByUniverse",
+  "granularities": [
+   "OneDay",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AdIntegrationCampaignId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdIntegrationPlacementId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdIntegrationPricingTier",
+    "filterOnly": false
+   },
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Ad Integrations",
+  "label": "Ad integration total viewable time",
+  "metric": "AdIntegrationTotalViewableTimeByUniverse",
+  "granularities": [
+   "OneDay",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AdIntegrationCampaignId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdIntegrationPlacementId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdIntegrationPricingTier",
+    "filterOnly": false
+   },
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Ad Integrations",
+  "label": "Ad integration average viewable time per engaged session",
+  "metric": "AdIntegrationAverageViewableTimePerEngagedSessionByUniverse",
+  "granularities": [
+   "OneDay",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AdIntegrationCampaignId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdIntegrationPlacementId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdIntegrationPricingTier",
+    "filterOnly": false
+   },
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ },
+ {
+  "section": "Ad Integrations",
+  "label": "Ad integration qualified visits",
+  "metric": "AdIntegrationQualifiedVisitsByUniverse",
+  "granularities": [
+   "OneDay",
+   "None"
+  ],
+  "retention": "1468 days",
+  "dimensions": [
+   {
+    "name": "AdIntegrationCampaignId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdIntegrationPlacementId",
+    "filterOnly": false
+   },
+   {
+    "name": "AdIntegrationPricingTier",
+    "filterOnly": false
+   },
+   {
+    "name": "AgeGroup",
+    "filterOnly": false
+   },
+   {
+    "name": "Country",
+    "filterOnly": false
+   },
+   {
+    "name": "Gender",
+    "filterOnly": false
+   },
+   {
+    "name": "OperatingSystem",
+    "filterOnly": false
+   },
+   {
+    "name": "Platform",
+    "filterOnly": false
+   }
+  ]
+ }
+]
