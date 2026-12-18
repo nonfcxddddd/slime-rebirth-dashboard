@@ -579,7 +579,9 @@ function kpiTile(key) {
   const a = analyze(key);
   const card = h('article', { class: 'card tile' }, h('h3', { text: m.name }), h('p', { class: 'tile-desc', text: m.desc }));
   if (a.empty) {
-    const why = key === 'ForwardD30Retention' ? 'ต้องรอให้ผู้เล่นใหม่เล่นครบ 30 วันก่อน ถึงจะมีตัวเลขนี้' : 'Roblox ยังไม่ส่งข้อมูลตัวนี้มาในช่วงที่เลือก';
+    const why = key === 'DiscordMembers' || key === 'DiscordOnlinePeak' ? 'เริ่มเก็บตั้งแต่วันที่เชื่อม bot ต้องรอครบ 1 วันเต็ม (ตามเวลา UTC)'
+      : key.startsWith('Discord') ? 'ยังไม่มีข้อมูลจาก Discord ในช่วงที่เลือก'
+      : key === 'ForwardD30Retention' ? 'ต้องรอให้ผู้เล่นใหม่เล่นครบ 30 วันก่อน ถึงจะมีตัวเลขนี้' : 'Roblox ยังไม่ส่งข้อมูลตัวนี้มาในช่วงที่เลือก';
     card.append(h('div', { class: 'tile-value empty', text: 'ยังไม่มีข้อมูล' }), h('p', { class: 'tile-desc', text: why }));
     return card;
   }
@@ -664,6 +666,7 @@ function liveCharts() {
 function signalsList() {
   const items = [];
   for (const key of Object.keys(METRICS)) {
+    if (key.startsWith('Discord')) continue; // community numbers are not game-health signals
     const a = analyze(key);
     if (a.empty) continue;
     const m = a.m, v = fmt(a.latest.v, m.unit);
@@ -732,6 +735,70 @@ function funnelCards() {
   });
 }
 
+/* ---------- Discord tab: hero + hourly charts ---------- */
+// Ticks at local midnight every N days (N chosen so labels do not collide).
+function localDayTicks(xmin, xmax, pw) {
+  const first = new Date(xmin); first.setHours(0, 0, 0, 0);
+  if (first.getTime() < xmin) first.setDate(first.getDate() + 1);
+  const days = Math.max(1, Math.round((xmax - xmin) / DAY));
+  const n = Math.max(2, Math.floor(pw / 72));
+  const step = Math.max(1, Math.ceil(days / n));
+  const out = [];
+  for (const d = new Date(first); d.getTime() <= xmax; d.setDate(d.getDate() + step)) out.push({ x: d.getTime(), label: thDateLocal(d.getTime()) });
+  return out;
+}
+
+function discordInfo() {
+  const d = state.dash && state.dash.discord;
+  return d && typeof d === 'object' && (d.status === 'ok' || d.status === 'error') ? d : { status: 'off' };
+}
+
+function discordHero(g) {
+  const sub = (lab, num, exp) => h('div', { class: 'substat' }, h('div', { class: 'lab', text: lab }), h('div', { class: 'num', text: num }), exp ? h('div', { class: 'exp', text: exp }) : null);
+  const at = g.at ? Date.parse(g.at) : NaN;
+  const left = h('div', null,
+    h('div', { class: 'hero-label', text: 'สมาชิกตอนนี้' }),
+    h('div', { class: 'hero-num', text: g.members != null ? nf(g.members, 0) : '–' }),
+    h('div', { class: 'hero-sub', text: `${Number.isFinite(at) ? 'อัปเดต ' + thDateTimeLocal(at) : ''}${g.name ? (Number.isFinite(at) ? ' · ' : '') + g.name : ''}` }));
+  const right = h('div', { class: 'substats' },
+    sub('ออนไลน์ตอนนี้', g.online != null ? nf(g.online, 0) : '–'),
+    sub('คนที่พิมพ์ 7 วันล่าสุด', g.active7d != null ? nf(g.active7d, 0) : '–', 'คนที่ส่งข้อความอย่างน้อย 1 ข้อความ'),
+    sub('บูสต์', g.boosts != null ? `${nf(g.boosts, 0)} · เลเวล ${g.tier != null ? g.tier : 0}` : '–'));
+  return h('section', { class: 'card' }, h('div', { class: 'hero' }, left, right));
+}
+
+function discordHourlyChart(title, field, name) {
+  return chartCard({
+    title,
+    build: (w) => {
+      const dc = state.dash && state.dash.discord;
+      const pts = ((dc && dc.hourly) || []).filter((p) => p[field] != null).map((p) => ({ x: Date.parse(p.t), v: p[field] })).filter((p) => Number.isFinite(p.x)).sort((a, b) => a.x - b.x);
+      if (pts.length < 2) return emptyChart('เริ่มเก็บแล้ว กราฟจะขึ้นหลังจากเช็กครบ 2 ชั่วโมง');
+      const span = pts[pts.length - 1].x - pts[0].x;
+      return lineChart({ w, series: [{ name, color: 'var(--s1)', pts }], unit: 'count', ticks: span <= 3 * DAY ? hourTicks : localDayTicks, fullX: thDateTimeLocal, xName: 'เวลา', aria: title });
+    },
+  });
+}
+
+function discordIntro(out) {
+  const dc = discordInfo();
+  if (dc.status === 'off') {
+    out.push(h('div', { class: 'loading-box' },
+      h('div', { text: 'ยังไม่ได้เชื่อม Discord bot' }),
+      h('p', { class: 'chart-sub', text: 'สร้าง bot ที่ Discord Developer Portal เชิญเข้าเซิร์ฟเวอร์ (สิทธิ์แค่ดูห้องและอ่านประวัติข้อความ) แล้วตั้ง DISCORD_BOT_TOKEN ใน GitHub Secrets และใน .env ดูขั้นตอนเต็มใน README' })));
+    return false;
+  }
+  if (dc.status === 'error') out.push(h('div', { class: 'note err' }, icon('warning', 14), 'ดึงข้อมูล Discord ไม่สำเร็จรอบล่าสุด: ' + (dc.error || 'ไม่ทราบสาเหตุ')));
+  if (dc.guild) out.push(discordHero(dc.guild));
+  if (dc.guild || (dc.hourly && dc.hourly.length)) {
+    out.push(h('div', { style: 'height:16px' }),
+      h('div', { class: 'charts' },
+        discordHourlyChart('คนออนไลน์ใน Discord (เช็กทุกชั่วโมง)', 'online', 'คนออนไลน์'),
+        discordHourlyChart('จำนวนสมาชิก (เช็กทุกชั่วโมง)', 'members', 'สมาชิก')));
+  }
+  return true;
+}
+
 function currentId() {
   const id = location.hash.replace(/^#/, '');
   return SECTIONS.some((x) => x.id === id) ? id : SECTIONS[0].id;
@@ -755,6 +822,8 @@ function renderView() {
     out.push(hasDash ? h('div', { class: 'charts' }, funnelCards()) : waiting());
   } else if (!hasDash) {
     out.push(h('h2', { class: 'section-title', text: sec.id === 'overview' ? 'ตัวเลขสำคัญ' : 'ตัวเลข' }), waiting());
+  } else if (sec.id === 'discord' && !discordIntro(out)) {
+    // not connected: the card above replaces tiles and charts
   } else {
     const kpis = [...(sec.kpis || [])];
     if (sec.id === 'players' && !kpis.includes('ForwardD30Retention')) kpis.push('ForwardD30Retention');
@@ -817,17 +886,25 @@ async function fetchSnapshot(password) {
 
 // Cuts the all-time daily series down to the chosen range (0 = everything).
 function sliceDash(full, days) {
-  let last = '', first = '';
-  for (const pts of Object.values(full.series)) for (const p of pts) {
+  // Roblox series end 1-2 days before Discord ones, so each group is cut from its own latest day.
+  const cutFrom = (latest) => (days > 0 && latest ? new Date(ymdToMs(latest) - (days - 1) * DAY).toISOString().slice(0, 10) : '');
+  let last = '', first = '', dLast = '';
+  for (const [k, pts] of Object.entries(full.series)) for (const p of pts) {
+    if (k.startsWith('Discord')) { if (p.t > dLast) dLast = p.t; continue; }
     if (p.t > last) last = p.t;
     if (!first || p.t < first) first = p.t;
   }
-  const cut = days > 0 && last ? new Date(ymdToMs(last) - (days - 1) * DAY).toISOString().slice(0, 10) : '';
+  const cut = cutFrom(last), dCut = cutFrom(dLast);
   const series = {};
-  for (const [k, pts] of Object.entries(full.series)) series[k] = pts.filter((p) => p.t >= cut);
+  for (const [k, pts] of Object.entries(full.series)) { const c = k.startsWith('Discord') ? dCut : cut; series[k] = pts.filter((p) => p.t >= c); }
   const cutSeries = (b) => (b && b.series ? { ...b, series: b.series.map((x) => ({ ...x, points: x.points.filter((p) => p.t >= cut) })) } : b);
+  let discord = full.discord;
+  if (discord && Array.isArray(discord.hourly) && days > 0) {
+    const from = Date.now() - days * DAY;
+    discord = { ...discord, hourly: discord.hourly.filter((p) => Date.parse(p.t) >= from) };
+  }
   return {
-    ...full, series, stale: false,
+    ...full, series, stale: false, ...(discord ? { discord } : {}),
     breakdowns: { ...full.breakdowns, newVsReturning: cutSeries(full.breakdowns.newVsReturning) },
     range: { days, start: cut || first, end: last },
   };

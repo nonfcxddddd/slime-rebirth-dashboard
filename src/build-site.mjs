@@ -8,7 +8,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDashboard, buildLive, funnelNames, funnelSteps, breakdownDaily, pool } from './collect.mjs';
 import { saveRows, loadAll, row } from './store.mjs';
-import { encryptText } from './crypto.mjs';
+import { encryptText, decryptText } from './crypto.mjs';
+import { discordEnabled, collectDiscord, discordDashboard, discordHistoryRows, mergeHourly, hourlyFromHistory, sampleOf, utcMidnight } from './discord.mjs';
 import { daysAgo, isoDay } from './roblox.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -22,8 +23,36 @@ if (!process.env.ROBLOX_API_KEY) { console.error('ROBLOX_API_KEY is not set'); p
 
 const t0 = Date.now();
 const seriesFrom = new Date(Math.max(Date.parse(LAUNCH), Date.now() - 700 * 86400e3)).toISOString();
-const dashboard = await buildDashboard(30, { seriesFrom });
-const live = await buildLive();
+
+// Discord runs alongside Roblox (different API). The first run reads 60 days back, later runs 8 days.
+const historyBefore = loadAll(PASSWORD);
+const discordBackfill = discordEnabled() && !historyBefore.some((r) => r.type === 'd' && r.key === 'DiscordMessages');
+const discordJob = discordEnabled()
+  ? collectDiscord({ sinceMs: utcMidnight(Date.now()) - (discordBackfill ? 60 : 8) * 86400e3, maxPagesPerChannel: discordBackfill ? 300 : 60 })
+    .then((fresh) => ({ fresh }), (error) => ({ error }))
+  : Promise.resolve(null);
+
+const [dashboard, live, discordResult] = await Promise.all([buildDashboard(30, { seriesFrom }), buildLive(), discordJob]);
+const discordFresh = discordResult && discordResult.fresh;
+if (discordResult) {
+  console.log(discordFresh
+    ? `discord: ${discordFresh.requests} requests${discordBackfill ? ' (first 60-day read)' : ''}${discordFresh.notes.length ? '; notes: ' + discordFresh.notes.join('; ') : ''}`
+    : `discord: failed (${discordResult.error.message})`);
+} else console.log('discord: not set up (no DISCORD_BOT_TOKEN)');
+
+// Hourly Discord checks: the last published snapshot carries them between runs (no commit every hour).
+async function previousHourly() {
+  const repo = process.env.GITHUB_REPOSITORY;
+  if (!repo) return [];
+  const [owner, name] = repo.split('/');
+  try {
+    const res = await fetch(`https://${owner.toLowerCase()}.github.io/${name}/data.enc`, { cache: 'no-store' });
+    if (!res.ok) return [];
+    const snap = JSON.parse(decryptText(await res.text(), PASSWORD));
+    return (snap.dashboard && snap.dashboard.discord && snap.dashboard.discord.hourly) || [];
+  } catch { return []; }
+}
+const discordHourly = discordResult ? mergeHourly(hourlyFromHistory(historyBefore), await previousHourly(), sampleOf(discordFresh)) : [];
 const failed = Object.keys(dashboard.errors);
 console.log(`fetched: ${Object.keys(dashboard.series).length} series, ${failed.length} failed${failed.length ? ' (' + failed.join(', ') + ')' : ''}`);
 if (!dashboard.series.DailyActiveUsers || !dashboard.series.DailyActiveUsers.length) {
@@ -34,7 +63,7 @@ if (!dashboard.series.DailyActiveUsers || !dashboard.series.DailyActiveUsers.len
 // ---- history ------------------------------------------------------------
 const historyDir = path.join(ROOT, 'history');
 const backfill = !fs.existsSync(historyDir) || !fs.readdirSync(historyDir).some((f) => f.endsWith('.tsv.enc'));
-const doHistory = backfill || process.env.FORCE_HISTORY === '1' || HISTORY_HOURS.includes(new Date().getUTCHours());
+const doHistory = backfill || discordBackfill && !!discordFresh || process.env.FORCE_HISTORY === '1' || HISTORY_HOURS.includes(new Date().getUTCHours());
 
 if (doHistory) {
   const rows = [];
@@ -81,6 +110,8 @@ if (doHistory) {
   }
   await pool(jobs, 2);
 
+  if (discordResult) rows.push(...discordHistoryRows(discordFresh, discordHourly, row));
+
   const changed = saveRows(rows, PASSWORD);
   console.log(`history: ${rows.length} rows checked${backfill ? ' (first full backfill)' : ''}, months changed: ${changed.join(', ') || 'none'}`);
 } else {
@@ -113,6 +144,16 @@ if (nv && nv.series) {
     for (const p of s.points) merged.set(p.t, p.v);
     s.points = [...merged.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([t, v]) => ({ t, v }));
   }
+}
+
+// ---- Discord: history + this run's counts -----------------------------------
+if (discordResult) {
+  const d = discordDashboard({ fresh: discordFresh, historyRows: history, hourly: discordHourly, error: discordResult.error });
+  Object.assign(dashboard.series, d.series);
+  Object.assign(dashboard.breakdowns, d.breakdowns);
+  dashboard.discord = d.discord;
+} else {
+  dashboard.discord = { status: 'off' };
 }
 
 // ---- site -----------------------------------------------------------------

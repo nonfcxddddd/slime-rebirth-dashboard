@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDashboard, buildLive } from './src/collect.mjs';
 import { publicStats } from './src/roblox.mjs';
+import { discordEnabled, collectDiscord, discordDashboard, guildNow, mergeHourly, sampleOf, utcMidnight } from './src/discord.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, 'public');
@@ -57,6 +58,38 @@ async function getLive() {
   return data;
 }
 
+// ---- Discord (only when DISCORD_BOT_TOKEN is in .env) --------------------------
+const DISCORD_LOG = path.join(ROOT, 'data', 'discord-log.jsonl');
+const DISCORD_TTL = 10 * 60e3;
+let discordCache = null; // { at, sinceDays, fresh }
+function readDiscordLog() {
+  try { return fs.readFileSync(DISCORD_LOG, 'utf8').trim().split('\n').map((l) => JSON.parse(l)); } catch { return []; }
+}
+async function getDiscord(days) {
+  if (!discordEnabled()) return { series: {}, breakdowns: {}, discord: { status: 'off' } };
+  const sinceDays = Math.min(Math.max(days, 8), 30);
+  let fresh = null, error = null;
+  if (discordCache && discordCache.sinceDays >= sinceDays && Date.now() - discordCache.at < DISCORD_TTL) fresh = discordCache.fresh;
+  else {
+    try {
+      fresh = await collectDiscord({ sinceMs: utcMidnight(Date.now()) - sinceDays * 86400e3 });
+      discordCache = { at: Date.now(), sinceDays, fresh };
+      fs.appendFileSync(DISCORD_LOG, JSON.stringify(sampleOf(fresh)[0]) + '\n');
+      console.log(`[discord] ${fresh.requests} requests${fresh.notes.length ? ' · ' + fresh.notes.join('; ') : ''}`);
+    } catch (e) { error = e; console.error('[discord]', e.message); }
+  }
+  const cutoff = Date.now() - days * 86400e3;
+  const hourly = mergeHourly(readDiscordLog()).filter((p) => Date.parse(p.t) >= cutoff);
+  return discordDashboard({ fresh, hourly, error });
+}
+async function sampleDiscord() {
+  try {
+    const g = await guildNow();
+    fs.appendFileSync(DISCORD_LOG, JSON.stringify({ t: g.at, members: g.members, online: g.online }) + '\n');
+  } catch (e) { console.error('[discord sample]', e.message); }
+}
+if (discordEnabled()) { sampleDiscord(); setInterval(sampleDiscord, 30 * 60e3); }
+
 // ---- per-minute log of players online (public number, no key) -----------
 function readLiveLog() {
   try {
@@ -85,7 +118,8 @@ const server = http.createServer(async (req, res) => {
   try {
     if (url.pathname === '/api/dashboard') {
       const days = [7, 30, 60, 90].includes(Number(url.searchParams.get('days'))) ? Number(url.searchParams.get('days')) : 30;
-      return send(res, 200, await getDash(days, url.searchParams.get('refresh') === '1'));
+      const [d, dc] = await Promise.all([getDash(days, url.searchParams.get('refresh') === '1'), getDiscord(days)]);
+      return send(res, 200, { ...d, series: { ...d.series, ...dc.series }, breakdowns: { ...d.breakdowns, ...dc.breakdowns }, discord: dc.discord });
     }
     if (url.pathname === '/api/live') return send(res, 200, await getLive());
     // static files from /public only

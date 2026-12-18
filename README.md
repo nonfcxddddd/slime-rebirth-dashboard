@@ -16,8 +16,24 @@
 | --- | --- |
 | `ROBLOX_API_KEY` | API key ของ Roblox (universe-analytics: read เฉพาะเกมนี้) |
 | `DASHBOARD_PASSWORD` | รหัสผ่านสำหรับเปิดดูแดชบอร์ด ใช้รหัสยาวอย่างน้อย 12 ตัวอักษร |
+| `DISCORD_BOT_TOKEN` | (ไม่บังคับ) token ของ Discord bot สำหรับหมวด Discord |
 
 ถ้าเปลี่ยน `DASHBOARD_PASSWORD` ไฟล์ประวัติเก่าจะเปิดด้วยรหัสใหม่ไม่ได้ ให้เก็บรหัสเดิมไว้ หรือแปลงไฟล์ก่อนเปลี่ยน
+
+## เชื่อม Discord
+
+bot อ่านข้อมูลอย่างเดียว ไม่โพสต์และไม่แก้อะไรในเซิร์ฟเวอร์ และเก็บแค่ตัวเลขสถิติ ไม่เก็บเนื้อหาข้อความหรือรายชื่อคน
+
+1. ไปที่ https://discord.com/developers/applications แล้วกด **New Application** ตั้งชื่อ เช่น "Slime Stats"
+2. แท็บ **Bot**: เปิด **Server Members Intent** กับ **Message Content Intent** แล้วกด Save
+3. แท็บ **General Information**: คัดลอก **Application ID**
+4. เชิญ bot เข้าเซิร์ฟเวอร์ด้วยลิงก์นี้ (เปลี่ยน `APP_ID` เป็นเลขข้อ 3) สิทธิ์ที่ขอมีแค่ View Channels และ Read Message History
+   `https://discord.com/oauth2/authorize?client_id=APP_ID&scope=bot&permissions=66560`
+5. แท็บ **Bot** กด **Reset Token** แล้วคัดลอก token (ห้ามส่งให้ใคร ห้ามวางในแชต)
+6. ตั้ง token ให้ GitHub: `gh secret set DISCORD_BOT_TOKEN --repo nonfcxddddd/slime-rebirth-dashboard` แล้ววาง token
+7. ถ้าจะดูบนเครื่องด้วย ให้เพิ่มบรรทัด `DISCORD_BOT_TOKEN=...` ในไฟล์ `.env`
+
+ห้องส่วนตัวที่ bot มองไม่เห็นจะไม่ถูกนับ ถ้า bot อยู่หลายเซิร์ฟเวอร์ ให้ตั้ง variable `DISCORD_GUILD_ID` (Settings → Secrets and variables → Actions → Variables)
 
 ## รันบนเครื่องตัวเอง (ข้อมูลแบบนาทีต่อนาที)
 
@@ -32,6 +48,7 @@
 | --- | --- |
 | `src/roblox.mjs` | เรียก Roblox API |
 | `src/collect.mjs` | รวบรวมข้อมูลที่หน้าเว็บใช้ |
+| `src/discord.mjs` | นับสถิติ Discord (สมาชิก ออนไลน์ ข้อความ คนเข้าใหม่) |
 | `src/store.mjs` | อ่าน/เขียนประวัติ text ที่เข้ารหัส |
 | `src/crypto.mjs`, `public/crypto.js` | เข้ารหัส/ถอดรหัส (ฝั่ง server / ฝั่งเบราว์เซอร์) |
 | `src/build-site.mjs` | สิ่งที่ GitHub Actions รัน |

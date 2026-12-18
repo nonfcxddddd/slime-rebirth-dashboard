@@ -1,4 +1,4 @@
-# Pulls Roblox analytics every hour, keeps the encrypted text history in history/,
+# Pulls Roblox analytics (and Discord stats, if a bot token is set) every hour, keeps the encrypted text history in history/,
 # and publishes the password-protected dashboard to GitHub Pages.
 name: Update dashboard
 
@@ -28,20 +28,34 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      # Until both secrets are set, runs end quietly instead of failing (and emailing) every hour.
+      - name: Check secrets
+        id: check
+        env:
+          READY: ${{ secrets.ROBLOX_API_KEY != '' && secrets.DASHBOARD_PASSWORD != '' }}
+        run: |
+          if [ "$READY" = "true" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "::notice::Set the ROBLOX_API_KEY and DASHBOARD_PASSWORD secrets to start the dashboard."; fi
+
       - uses: actions/checkout@v4
+        if: steps.check.outputs.ready == 'true'
 
       - uses: actions/setup-node@v4
+        if: steps.check.outputs.ready == 'true'
         with:
           node-version: 24
 
       - name: Pull data and build site
+        if: steps.check.outputs.ready == 'true'
         env:
           ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
           DASHBOARD_PASSWORD: ${{ secrets.DASHBOARD_PASSWORD }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}   # optional: community Discord stats
+          DISCORD_GUILD_ID: ${{ vars.DISCORD_GUILD_ID }}        # optional: only if the bot is in more than one server
           FORCE_HISTORY: ${{ inputs.force_history && '1' || '0' }}
         run: node src/build-site.mjs
 
       - name: Save history
+        if: steps.check.outputs.ready == 'true'
         run: |
           git config user.name "dashboard-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -54,10 +68,13 @@ jobs:
           fi
 
       - uses: actions/configure-pages@v5
+        if: steps.check.outputs.ready == 'true'
 
       - uses: actions/upload-pages-artifact@v3
+        if: steps.check.outputs.ready == 'true'
         with:
           path: site
 
       - id: deploy
+        if: steps.check.outputs.ready == 'true'
         uses: actions/deploy-pages@v4
