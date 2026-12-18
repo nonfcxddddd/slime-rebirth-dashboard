@@ -91,7 +91,12 @@ jobs:
             echo "history unchanged"
           else
             git commit -m "data: update history"
-            git push
+            # Code may have been pushed while this run was working: put the history commit on top and try again.
+            for i in 1 2 3; do
+              git push && break
+              [ "$i" = 3 ] && exit 1
+              git pull --rebase --quiet origin "${GITHUB_REF_NAME:-main}"
+            done
           fi
 
       - uses: actions/configure-pages@v5
