@@ -921,13 +921,23 @@ function showGate(errorText) {
   $('#tabs').hidden = true;
   $('.filters').hidden = true;
   const input = h('input', { type: 'password', id: 'pw', autocomplete: 'current-password', 'aria-label': 'รหัสผ่าน' });
+  // Eye button: show what was typed, so a typo is easy to spot.
+  const eye = h('button', { type: 'button', class: 'btn pw-eye', 'aria-pressed': 'false', 'aria-label': 'แสดงรหัสผ่าน', text: '👁 แสดง' });
+  eye.addEventListener('click', () => {
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    eye.setAttribute('aria-pressed', String(show));
+    eye.setAttribute('aria-label', show ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน');
+    eye.textContent = show ? '🙈 ซ่อน' : '👁 แสดง';
+    input.focus();
+  });
   const remember = h('input', { type: 'checkbox', id: 'remember' });
   const err = h('div', { class: 'gate-err', role: 'alert', text: errorText || '' });
   const btn = h('button', { type: 'submit', class: 'btn', text: 'เปิดดูข้อมูล' });
   const form = h('form', { class: 'card gate' },
     h('h2', { text: 'ใส่รหัสผ่านเพื่อดูแดชบอร์ด' }),
     h('p', { text: 'ข้อมูลของเกมถูกเข้ารหัสไว้ เฉพาะคนที่มีรหัสผ่านเท่านั้นที่เปิดดูได้' }),
-    input,
+    h('div', { class: 'pw-row' }, input, eye),
     h('label', null, remember, 'จำรหัสผ่านไว้ในเครื่องนี้ (อย่าเลือกบนเครื่องที่ใช้ร่วมกับคนอื่น)'),
     btn, err);
   form.addEventListener('submit', async (ev) => {

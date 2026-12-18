@@ -190,7 +190,9 @@ main.reloading #view { opacity: .45; transition: opacity .15s; pointer-events: n
 .gate { max-width: 440px; margin: 40px auto; display: grid; gap: 14px; }
 .gate h2 { font-size: 18px; font-weight: 600; }
 .gate p { color: var(--ink2); font-size: 14px; }
-.gate input[type="password"] {
+.gate .pw-row { display: flex; gap: 8px; }
+.gate .pw-row .pw-eye { white-space: nowrap; padding: 8px 12px; }
+.gate input[type="password"], .gate input[type="text"] {
   font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--border);
   border-radius: 8px; padding: 10px 12px; width: 100%;
 }

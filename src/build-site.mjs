@@ -25,7 +25,12 @@ const t0 = Date.now();
 const seriesFrom = new Date(Math.max(Date.parse(LAUNCH), Date.now() - 700 * 86400e3)).toISOString();
 
 // Discord runs alongside Roblox (different API). The first run reads 60 days back, later runs 8 days.
-const historyBefore = loadAll(PASSWORD);
+let historyBefore;
+try { historyBefore = loadAll(PASSWORD); } catch {
+  console.error('The files in history/ were encrypted with a different DASHBOARD_PASSWORD, so they cannot be opened.');
+  console.error('Set the old password again, or delete history/ in the repo to start a new history with the new password.');
+  process.exit(1);
+}
 const discordBackfill = discordEnabled() && !historyBefore.some((r) => r.type === 'd' && r.key === 'DiscordMessages');
 const discordJob = discordEnabled()
   ? collectDiscord({ sinceMs: utcMidnight(Date.now()) - (discordBackfill ? 60 : 8) * 86400e3, maxPagesPerChannel: discordBackfill ? 300 : 60 })
