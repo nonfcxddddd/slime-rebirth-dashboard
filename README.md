@@ -25,7 +25,7 @@
 bot อ่านข้อมูลอย่างเดียว ไม่โพสต์และไม่แก้อะไรในเซิร์ฟเวอร์ และเก็บแค่ตัวเลขสถิติ ไม่เก็บเนื้อหาข้อความหรือรายชื่อคน
 
 1. ไปที่ https://discord.com/developers/applications แล้วกด **New Application** ตั้งชื่อ เช่น "Slime Stats"
-2. แท็บ **Bot**: เปิด **Server Members Intent** กับ **Message Content Intent** แล้วกด Save
+2. แท็บ **Bot**: เปิด **Server Members Intent** (ใช้นับคนเข้าใหม่) แล้วกด Save ส่วน Message Content Intent ยังไม่ต้องเปิด เพราะตอนนี้นับแค่จำนวน ไม่ได้อ่านเนื้อหาข้อความ
 3. แท็บ **General Information**: คัดลอก **Application ID**
 4. เชิญ bot เข้าเซิร์ฟเวอร์ด้วยลิงก์นี้ (เปลี่ยน `APP_ID` เป็นเลขข้อ 3) สิทธิ์ที่ขอมีแค่ View Channels และ Read Message History
    `https://discord.com/oauth2/authorize?client_id=APP_ID&scope=bot&permissions=66560`
