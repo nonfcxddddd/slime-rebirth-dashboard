@@ -1,0 +1,64 @@
+# Once a day: pulls every Roblox analytics metric in full detail (broken down by every useful dimension),
+# encrypts it into scan/explore.enc and saves it in the Actions cache. The hourly "Update dashboard" run
+# restores the newest `explore-site-` cache and publishes it with the site.
+name: Deep pull
+on:
+  schedule:
+    - cron: '25 3 * * *'   # 10:25 Thailand time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write   # delete old caches
+
+concurrency:
+  group: deep-pull
+  cancel-in-progress: false
+
+jobs:
+  deep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Check secrets
+        id: check
+        env:
+          READY: ${{ secrets.ROBLOX_API_KEY != '' && secrets.DASHBOARD_PASSWORD != '' }}
+        run: |
+          if [ "$READY" = "true" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "::notice::Set the ROBLOX_API_KEY and DASHBOARD_PASSWORD secrets to start the dashboard."; fi
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          node-version: 24
+
+      - name: Deep pull
+        if: steps.check.outputs.ready == 'true'
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          DASHBOARD_PASSWORD: ${{ secrets.DASHBOARD_PASSWORD }}
+        run: node tools/deep-pull.mjs
+
+      - name: Check output
+        id: out
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          if [ -f scan/explore.enc ]; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "::warning::scan/explore.enc was not written"; fi
+
+      - uses: actions/cache/save@v4
+        if: steps.out.outputs.exists == 'true'
+        with:
+          path: scan/explore.enc
+          key: explore-site-${{ github.run_id }}
+
+      - name: Delete old explore caches (keep the newest 2)
+        if: steps.out.outputs.exists == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh cache list --key explore-site- --sort created_at --order desc --limit 100 --json id --jq '.[].id' \
+            | tail -n +3 \
+            | while read -r id; do gh cache delete "$id" || true; done

@@ -1,0 +1,52 @@
+# Keeps the dashboard on its 5-minute rhythm even when GitHub's own schedule is late or silent
+# (scheduled runs can be delayed by many minutes, and new repositories sometimes get none for hours).
+# One ticker job runs about 5.5 hours, starting the other workflows when they are due, then starts the next ticker.
+# The cron line only restarts the chain if it ever breaks.
+name: Ticker
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7 */6 * * *'
+
+permissions:
+  actions: write   # start the other workflows
+  contents: read
+
+concurrency:
+  group: ticker
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Start updates when due
+        run: |
+          busy() {  # runs of this workflow that are queued or running
+            gh run list -R "$REPO" -w "$1" -L 20 --json status \
+              -q '[.[] | select(.status != "completed")] | length'
+          }
+          age_h() {  # hours since the last run of this workflow started (999 if none)
+            t=$(gh run list -R "$REPO" -w "$1" -L 1 --json createdAt -q '.[0].createdAt // empty')
+            if [ -z "$t" ]; then echo 999; else echo $(( ( $(date +%s) - $(date -d "$t" +%s) ) / 3600 )); fi
+          }
+          end=$(( $(date +%s) + 330 * 60 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            [ "$(busy update.yml)" = "0" ] && gh workflow run update.yml -R "$REPO" -f full=false || true
+            if [ -f .github/workflows/players.yml ] || gh workflow view players.yml -R "$REPO" >/dev/null 2>&1; then
+              [ "$(busy players.yml)" = "0" ] && gh workflow run players.yml -R "$REPO" || true
+            fi
+            if gh workflow view deep.yml -R "$REPO" >/dev/null 2>&1; then
+              [ "$(busy deep.yml)" = "0" ] && [ "$(age_h deep.yml)" -ge 24 ] && gh workflow run deep.yml -R "$REPO" || true
+            fi
+            sleep 300
+          done
+
+      - name: Start the next ticker
+        if: always()
+        run: gh workflow run ticker.yml -R "$REPO"

@@ -1,5 +1,6 @@
 import { METRICS, PERCENTILE_BANDS, SECTIONS, LABELS, HIDE_VALUES, FUNNELS, FUNNEL_ORDER } from './metrics-th.js';
 import { decryptText } from './crypto.js';
+import { createExtra } from './extra.js';
 
 /* =====================================================================
    small helpers
@@ -37,6 +38,13 @@ const thDateTimeLocal = (ms) => `${thDateLocal(ms)} ${hhmm(ms)}`;
 const thYmd = (t) => thDateUTC(ymdToMs(t));
 
 const nf = (v, max, min = 0) => v.toLocaleString('th-TH', { maximumFractionDigits: max, minimumFractionDigits: min });
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+// 1.31e22 -> "1.31 × 10²²"
+function sci(v) {
+  const e = Math.floor(Math.log10(Math.abs(v)));
+  const m = v / 10 ** e;
+  return `${nf(m, 2)} × 10${String(e).split('').map((c) => SUP[c]).join('')}`;
+}
 function plain(v) {
   const a = Math.abs(v);
   if (Number.isInteger(v) || a >= 100) return nf(v, 0);
@@ -53,7 +61,9 @@ function fmt(v, unit) {
     case 'days': return plain(v) + ' วัน';
     case 'ms': return plain(v) + ' ms';
     case 'fps': return plain(v) + ' fps';
-    default: return Math.abs(v) < 10 && !Number.isInteger(v) ? nf(v, 1) : nf(v, 0);
+    case 'seconds': return plain(v) + ' วินาที';
+    case 'bytes': return v >= 1e9 ? nf(v / 1e9, 2) + ' GB' : v >= 1e6 ? nf(v / 1e6, 1) + ' MB' : v >= 1e3 ? nf(v / 1e3, 0) + ' KB' : nf(v, 0) + ' B';
+    default: if (Math.abs(v) >= 1e15) return sci(v); return Math.abs(v) < 10 && !Number.isInteger(v) ? nf(v, 1) : nf(v, 0);
   }
 }
 function pctText(frac) { const a = Math.abs(frac) * 100; return nf(a, a >= 10 ? 0 : 1) + '%'; }
@@ -69,6 +79,9 @@ function niceScale(max, n = 4) {
 }
 function axisFmt(t, unit, top) {
   if (unit === 'percent') return nf(t, 2) + '%';
+  if (top >= 1e15) return t === 0 ? '0' : sci(t);
+  if (top >= 1e12) return nf(t / 1e12, 1) + 'T';
+  if (top >= 1e9) return nf(t / 1e9, 1) + 'B';
   if (top >= 1e6) return nf(t / 1e6, 1) + 'M';
   if (top >= 1e4) return nf(t / 1e3, 1) + 'K';
   return nf(t, 2);
@@ -210,6 +223,16 @@ function chartCard({ title, subtitle, build, live }) {
   draws.push(draw);
   if (live) liveDraws.push(draw);
   return card;
+}
+
+// Chart cards built later (picker changes) register their redraws here instead of the global list.
+function scope() {
+  let mine = [];
+  draws.push(() => mine.forEach((d) => d()));
+  return {
+    build(fn) { const saved = draws; draws = []; let node; try { node = fn(); } finally { mine = draws; draws = saved; } return node; },
+    redraw() { mine.forEach((d) => d()); },
+  };
 }
 
 const message = (text) => h('div', { class: 'funnel-empty', text });
@@ -833,11 +856,15 @@ function renderView() {
     ? h('div', { class: 'loading-box' }, h('div', { text: 'ดึงข้อมูลไม่สำเร็จ' }), h('p', { class: 'chart-sub', text: state.staticMode ? 'ลองกดรีเฟรชอีกครั้ง' : 'ตรวจว่าเซิร์ฟเวอร์ (node server.mjs) ยังเปิดอยู่ แล้วกดรีเฟรช' }))
     : loadingBox(state.staticMode ? 'กำลังเปิดข้อมูล...' : 'กำลังดึงข้อมูลจาก Roblox ครั้งแรก อาจใช้เวลาประมาณ 2-3 นาที (Roblox จำกัดการดึงข้อมูลไว้ที่ 30 ครั้งต่อนาที)'));
 
-  if (sec.id === 'overview') {
+  if (sec.extra) {
+    extra.render(sec.id, out, { hasDash, waiting });
+  } else if (sec.id === 'overview') {
     heroHost = h('section', { class: 'card' }, buildHero());
     out.push(heroHost, h('div', { style: 'height:16px' }), liveCharts());
   }
-  if (sec.id === 'funnels') {
+  if (sec.extra) {
+    // built above
+  } else if (sec.id === 'funnels') {
     out.push(hasDash ? h('div', { class: 'charts' }, funnelCards()) : waiting());
   } else if (!hasDash) {
     out.push(h('h2', { class: 'section-title', text: sec.id === 'overview' ? 'ตัวเลขสำคัญ' : 'ตัวเลข' }), waiting());
@@ -997,6 +1024,7 @@ async function loadDash({ refresh = false, quiet = false } = {}) {
     }
     applySnapshot();
     renderHeader(); renderNotes(); renderView(); updateLive();
+    if (refresh) extra.onPoll(true);
     return;
   }
   const first = !state.dash;
@@ -1027,6 +1055,13 @@ async function loadLive() {
   } catch (e) { state.liveError = e.message; }
   updateLive();
 }
+
+const extra = createExtra({
+  h, s, $, state, view, nf, fmt, sci, plain, pctText, icon, showTip, hideTip, chartCard, scope, lineChart, stackChart, barRows, emptyChart, message, loadingBox,
+  hourTicks, dayTicks, localDayTicks, thDateUTC, thDateLocal, thDateTimeLocal, thYmd, ymdToMs, hhmm, pad2, agoText, DAY,
+  rerender: () => renderView(),
+  currentId,
+});
 
 /* =====================================================================
    boot
@@ -1075,7 +1110,8 @@ async function boot() {
         const snap = await fetchSnapshot(state.password);
         if (!state.snapshot || snap.generatedAt !== state.snapshot.generatedAt) {
           state.snapshot = snap; applySnapshot(); renderHeader(); renderNotes(); renderView(); updateLive();
-        }
+          extra.onPoll(true);
+        } else extra.onPoll(false);
       } catch { /* keep showing the last data */ } finally { checking = false; }
     };
     setInterval(check, 2 * 60e3);

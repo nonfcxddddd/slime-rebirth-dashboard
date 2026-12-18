@@ -6,11 +6,14 @@
 // Either way it writes site/ = the dashboard page + data.enc (encrypted snapshot) for GitHub Pages.
 // Needs env ROBLOX_API_KEY and DASHBOARD_PASSWORD. Logs only counts, never data: Actions logs are public.
 // FULL=1 forces a full run. PREVIOUS_SNAPSHOT=<file> reads the last snapshot from a file (local tests).
+// Side files: players.enc (player scan, from the players workflow) and explore.enc (daily full Roblox pull, from the
+// deep workflow) arrive in scan/ through the Actions cache; when one is missing, the copy already on the site is kept.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDashboard, buildLive, funnelNames, funnelSteps, breakdownDaily, pool } from './collect.mjs';
 import { publicStats } from './roblox.mjs';
+import { collectEconomy, mergeEconomyHistory } from './economy.mjs';
 import { saveRows, loadAll, row } from './store.mjs';
 import { encryptText, decryptText } from './crypto.mjs';
 import { discordEnabled, collectDiscord, discordDashboard, discordLive, discordHistoryRows, mergeHourly, mergeRecent, hourlyFromHistory, sampleOf, utcMidnight } from './discord.mjs';
@@ -32,12 +35,37 @@ const seriesFrom = new Date(Math.max(Date.parse(LAUNCH), Date.now() - 700 * 8640
 const historyDir = path.join(ROOT, 'history');
 const hasHistory = fs.existsSync(historyDir) && fs.readdirSync(historyDir).some((f) => f.endsWith('.tsv.enc'));
 
-function writeSite(snapshot) {
+const SIDE_FILES = ['players.enc', 'explore.enc'];
+const SCAN_DIR = path.join(ROOT, process.env.SCAN_DIR || 'scan');
+function siteUrl(file) {
+  const repo = process.env.GITHUB_REPOSITORY;
+  if (!repo) return null;
+  const [owner, name] = repo.split('/');
+  // The query string skips the CDN copy, so this is the file the last run published.
+  return `https://${owner.toLowerCase()}.github.io/${name}/${file}?run=${Date.now()}`;
+}
+
+async function writeSite(snapshot) {
   fs.rmSync(SITE, { recursive: true, force: true });
   fs.cpSync(path.join(ROOT, 'public'), SITE, { recursive: true });
   const blob = encryptText(JSON.stringify(snapshot), PASSWORD);
   fs.writeFileSync(path.join(SITE, 'data.enc'), blob);
-  console.log(`site: data.enc ${(blob.length / 1024).toFixed(0)} KB, built in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+  const side = [];
+  for (const file of SIDE_FILES) {
+    const fresh = path.join(SCAN_DIR, file);
+    if (fs.existsSync(fresh)) { fs.copyFileSync(fresh, path.join(SITE, file)); side.push(`${file} ${(fs.statSync(fresh).size / 1024).toFixed(0)} KB`); continue; }
+    const url = siteUrl(file);
+    if (!url) continue;
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) continue;
+      const text = await res.text();
+      if (!text.startsWith('SLIMEENC1.')) continue;
+      fs.writeFileSync(path.join(SITE, file), text);
+      side.push(`${file} kept from the site`);
+    } catch { /* not published yet */ }
+  }
+  console.log(`site: data.enc ${(blob.length / 1024).toFixed(0)} KB${side.length ? ', ' + side.join(', ') : ''}, built in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 }
 
 // The last published snapshot carries everything between runs (no commit every 5 minutes).
@@ -82,7 +110,7 @@ if (!fullDue) {
   console.log(`quick run (full Roblox pull ${Math.round((Date.now() - prevRobloxAt) / 60e3)} min ago): players now ${game ? 'ok' : 'failed'}; `
     + (discordResult ? (discordResult.fresh ? `discord ${discordResult.fresh.requests} requests` : `discord failed (${discordResult.error.message})`) : 'discord not set up'));
   prev.generatedAt = new Date().toISOString();
-  writeSite(prev);
+  await writeSite(prev);
   process.exit(0);
 }
 console.log(`full run${prev ? '' : ' (no earlier snapshot to build on)'}`);
@@ -100,7 +128,10 @@ const discordJob = discordEnabled()
     .then((fresh) => ({ fresh }), (error) => ({ error }))
   : Promise.resolve(null);
 
-const [dashboard, live, discordResult] = await Promise.all([buildDashboard(30, { seriesFrom }), buildLive(), discordJob]);
+const economyJob = collectEconomy().catch((e) => ({ economy: { errors: { all: e.message } }, rows: [] }));
+const [dashboard, live, discordResult, economyResult] = await Promise.all([buildDashboard(30, { seriesFrom }), buildLive(), discordJob, economyJob]);
+const ecoErrors = Object.keys((economyResult.economy && economyResult.economy.errors) || {});
+console.log(`economy: ${(economyResult.economy.currencies || []).length} currencies, ${economyResult.rows.length} history rows${ecoErrors.length ? ', failed: ' + ecoErrors.join(', ') : ''}`);
 const discordFresh = discordResult && discordResult.fresh;
 if (discordResult) {
   console.log(discordFresh
@@ -171,6 +202,7 @@ if (doHistory) {
   await pool(jobs, 2);
 
   if (discordResult) rows.push(...discordHistoryRows(discordFresh, discordHourly, row));
+  rows.push(...economyResult.rows.map((r) => row(r.type, r.time, r.key, String(r.value))));
 
   const changed = saveRows(rows, PASSWORD);
   console.log(`history: ${rows.length} rows checked${backfill ? ' (first full backfill)' : ''}, months changed: ${changed.join(', ') || 'none'}`);
@@ -182,7 +214,7 @@ if (doHistory) {
 const history = loadAll(PASSWORD);
 const fromHistory = {};
 for (const r of history) {
-  if (r.type !== 'd') continue;
+  if (r.type !== 'd' || r.key.startsWith('Econ')) continue; // the economy keeps its own daily lists
   (fromHistory[r.key] ||= new Map()).set(r.time, Number(r.value));
 }
 for (const [metric, byDate] of Object.entries(fromHistory)) {
@@ -216,7 +248,10 @@ if (discordResult) {
   dashboard.discord = { status: 'off' };
 }
 
+// ---- economy: fresh 30 days + history ----------------------------------------
+dashboard.economy = mergeEconomyHistory(economyResult.economy, history);
+
 // ---- site -----------------------------------------------------------------
 const nowIso = new Date().toISOString();
 const historyAt = doHistory ? nowIso : (prev && prev.historyAt) || null;
-writeSite({ version: 1, generatedAt: nowIso, robloxAt: nowIso, historyAt, dashboard, live: { ...live, log: [] } });
+await writeSite({ version: 1, generatedAt: nowIso, robloxAt: nowIso, historyAt, dashboard, live: { ...live, log: [] } });

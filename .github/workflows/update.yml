@@ -7,8 +7,12 @@ name: Update dashboard
 on:
   schedule:
     - cron: '2-59/5 * * * *'   # every 5 minutes (UTC); GitHub often starts scheduled runs late, so expect 5-15 minutes
-  workflow_dispatch:           # a run started by hand always does the full Roblox pull
+  workflow_dispatch:           # started by hand (full pull) or by the ticker workflow every 5 minutes (full=false)
     inputs:
+      full:
+        description: 'Pull all Roblox data now (not just Discord and players-now)'
+        type: boolean
+        default: true
       force_history:
         description: 'Update the history files now'
         type: boolean
@@ -48,6 +52,24 @@ jobs:
         with:
           node-version: 24
 
+      # Player data (players workflow, hourly) and the full Roblox breakdowns (deep workflow, daily) come through the
+      # Actions cache, never through git. A miss is fine: the copy already on the site is kept.
+      - name: Get the latest player scan
+        if: steps.check.outputs.ready == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: scan/players.enc
+          key: players-site-latest-${{ github.run_id }}
+          restore-keys: players-site-
+
+      - name: Get the latest full Roblox breakdowns
+        if: steps.check.outputs.ready == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: scan/explore.enc
+          key: explore-site-latest-${{ github.run_id }}
+          restore-keys: explore-site-
+
       - name: Pull data and build site
         if: steps.check.outputs.ready == 'true'
         env:
@@ -56,7 +78,7 @@ jobs:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}   # optional: community Discord stats
           DISCORD_GUILD_ID: ${{ vars.DISCORD_GUILD_ID }}        # optional: only if the bot is in more than one server
           FORCE_HISTORY: ${{ inputs.force_history && '1' || '0' }}
-          FULL: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+          FULL: ${{ inputs.full && '1' || '0' }}
         run: node src/build-site.mjs
 
       - name: Save history
