@@ -753,29 +753,44 @@ function discordInfo() {
   return d && typeof d === 'object' && (d.status === 'ok' || d.status === 'error') ? d : { status: 'off' };
 }
 
-function discordHero(g) {
+function agoText(ms) {
+  const m = Math.floor((Date.now() - ms) / 60e3);
+  if (m < 1) return 'เมื่อสักครู่';
+  if (m < 60) return `${m} นาทีที่แล้ว`;
+  const hr = Math.floor(m / 60);
+  return hr < 24 ? `${hr} ชั่วโมงที่แล้ว` : `${Math.floor(hr / 24)} วันที่แล้ว`;
+}
+
+function discordHero(g, l24) {
   const sub = (lab, num, exp) => h('div', { class: 'substat' }, h('div', { class: 'lab', text: lab }), h('div', { class: 'num', text: num }), exp ? h('div', { class: 'exp', text: exp }) : null);
+  const n = (v) => (v != null && Number.isFinite(Number(v)) ? nf(v, 0) : '–');
+  const l = l24 || {};
   const at = g.at ? Date.parse(g.at) : NaN;
   const left = h('div', null,
     h('div', { class: 'hero-label', text: 'สมาชิกตอนนี้' }),
     h('div', { class: 'hero-num', text: g.members != null ? nf(g.members, 0) : '–' }),
-    h('div', { class: 'hero-sub', text: `${Number.isFinite(at) ? 'อัปเดต ' + thDateTimeLocal(at) : ''}${g.name ? (Number.isFinite(at) ? ' · ' : '') + g.name : ''}` }));
+    h('div', { class: 'hero-sub', text: `${Number.isFinite(at) ? `อัปเดต ${thDateTimeLocal(at)} (${agoText(at)}) · อัปเดตทุก 5–10 นาที` : ''}${g.name ? (Number.isFinite(at) ? ' · ' : '') + g.name : ''}` }));
   const right = h('div', { class: 'substats' },
-    sub('ออนไลน์ตอนนี้', g.online != null ? nf(g.online, 0) : '–'),
-    sub('คนที่พิมพ์ 7 วันล่าสุด', g.active7d != null ? nf(g.active7d, 0) : '–', 'คนที่ส่งข้อความอย่างน้อย 1 ข้อความ'),
-    sub('บูสต์', g.boosts != null ? `${nf(g.boosts, 0)} · เลเวล ${g.tier != null ? g.tier : 0}` : '–'));
+    sub('ออนไลน์ตอนนี้', n(g.online)),
+    sub('คนที่พิมพ์ 7 วันล่าสุด', n(g.active7d), 'คนที่ส่งข้อความอย่างน้อย 1 ข้อความ'),
+    sub('บูสต์', g.boosts != null ? `${nf(g.boosts, 0)} · เลเวล ${g.tier != null ? g.tier : 0}` : '–'),
+    sub('ข้อความ 24 ชม.ล่าสุด', n(l.messages)),
+    sub('คนที่พิมพ์ 24 ชม.ล่าสุด', n(l.active)),
+    sub('คนเข้าใหม่ 24 ชม.ล่าสุด', n(l.joins)));
   return h('section', { class: 'card' }, h('div', { class: 'hero' }, left, right));
 }
 
-function discordHourlyChart(title, field, name) {
+// source: 'hourly' (cut by the chosen range) or 'recent' (always the last 48 h, one point per run)
+function discordHourlyChart(title, field, name, source = 'hourly') {
+  const recent = source === 'recent';
   return chartCard({
     title,
     build: (w) => {
       const dc = state.dash && state.dash.discord;
-      const pts = ((dc && dc.hourly) || []).filter((p) => p[field] != null).map((p) => ({ x: Date.parse(p.t), v: p[field] })).filter((p) => Number.isFinite(p.x)).sort((a, b) => a.x - b.x);
-      if (pts.length < 2) return emptyChart('เริ่มเก็บแล้ว กราฟจะขึ้นหลังจากเช็กครบ 2 ชั่วโมง');
+      const pts = ((dc && dc[source]) || []).filter((p) => p[field] != null).map((p) => ({ x: Date.parse(p.t), v: p[field] })).filter((p) => Number.isFinite(p.x)).sort((a, b) => a.x - b.x);
+      if (pts.length < 2) return emptyChart(recent ? 'เริ่มเก็บทุก 5–10 นาทีแล้ว กราฟจะขึ้นหลังเช็กครบ 2 ครั้ง' : 'เริ่มเก็บแล้ว กราฟจะขึ้นหลังจากเช็กครบ 2 ชั่วโมง');
       const span = pts[pts.length - 1].x - pts[0].x;
-      return lineChart({ w, series: [{ name, color: 'var(--s1)', pts }], unit: 'count', ticks: span <= 3 * DAY ? hourTicks : localDayTicks, fullX: thDateTimeLocal, xName: 'เวลา', aria: title });
+      return lineChart({ w, series: [{ name, color: 'var(--s1)', pts }], unit: 'count', ticks: recent || span <= 3 * DAY ? hourTicks : localDayTicks, fullX: thDateTimeLocal, xName: 'เวลา', aria: title });
     },
   });
 }
@@ -789,12 +804,16 @@ function discordIntro(out) {
     return false;
   }
   if (dc.status === 'error') out.push(h('div', { class: 'note err' }, icon('warning', 14), 'ดึงข้อมูล Discord ไม่สำเร็จรอบล่าสุด: ' + (dc.error || 'ไม่ทราบสาเหตุ')));
-  if (dc.guild) out.push(discordHero(dc.guild));
-  if (dc.guild || (dc.hourly && dc.hourly.length)) {
+  if (dc.guild) out.push(discordHero(dc.guild, dc.last24h));
+  if (dc.guild || (dc.hourly && dc.hourly.length) || (dc.recent && dc.recent.length)) {
     out.push(h('div', { style: 'height:16px' }),
       h('div', { class: 'charts' },
-        discordHourlyChart('คนออนไลน์ใน Discord (เช็กทุกชั่วโมง)', 'online', 'คนออนไลน์'),
-        discordHourlyChart('จำนวนสมาชิก (เช็กทุกชั่วโมง)', 'members', 'สมาชิก')));
+        discordHourlyChart('คนออนไลน์ใน Discord 48 ชั่วโมงล่าสุด (เช็กทุก 5–10 นาที)', 'online', 'คนออนไลน์', 'recent'),
+        discordHourlyChart('จำนวนสมาชิก 48 ชั่วโมงล่าสุด (เช็กทุก 5–10 นาที)', 'members', 'สมาชิก', 'recent')),
+      h('div', { style: 'height:16px' }),
+      h('div', { class: 'charts' },
+        discordHourlyChart('คนออนไลน์สูงสุดในแต่ละชั่วโมง', 'online', 'คนออนไลน์'),
+        discordHourlyChart('จำนวนสมาชิกรายชั่วโมง', 'members', 'สมาชิก')));
   }
   return true;
 }
@@ -863,7 +882,7 @@ function renderHeader() {
   const t = state.dash && state.dash.generatedAt ? Date.parse(state.dash.generatedAt) : null;
   const sameDay = t && new Date(t).toDateString() === new Date().toDateString();
   $('#updated').textContent = (t ? `อัปเดตล่าสุด ${sameDay ? '' : thDateLocal(t) + ' '}${hhmm(t)}` : 'อัปเดตล่าสุด --:--')
-    + (state.staticMode ? ' · ข้อมูลอัปเดตอัตโนมัติทุกชั่วโมง' : '');
+    + (state.staticMode ? ' · Discord และคนเล่นตอนนี้อัปเดตทุก 5–10 นาที · ข้อมูลเกมอื่นทุกชั่วโมง' : '');
   document.querySelectorAll('.preset').forEach((b) => {
     const on = Number(b.dataset.days) === state.days;
     b.setAttribute('aria-pressed', String(on));
@@ -1047,11 +1066,20 @@ async function boot() {
       view.replaceChildren(loadingBox('กำลังเปิดข้อมูล...'));
       try { state.snapshot = await fetchSnapshot(saved); state.password = saved; unlocked(); } catch (e) { showGate(e.message); }
     } else showGate();
-    // pick up the hourly update without a page reload
-    setInterval(async () => {
-      if (!state.password) return;
-      try { state.snapshot = await fetchSnapshot(state.password); applySnapshot(); renderHeader(); renderNotes(); renderView(); updateLive(); } catch { /* keep showing the last data */ }
-    }, 10 * 60e3);
+    // pick up new snapshots (every 5-10 min) without a page reload; redraw only when something changed
+    let checking = false;
+    const check = async () => {
+      if (!state.password || document.hidden || checking) return;
+      checking = true;
+      try {
+        const snap = await fetchSnapshot(state.password);
+        if (!state.snapshot || snap.generatedAt !== state.snapshot.generatedAt) {
+          state.snapshot = snap; applySnapshot(); renderHeader(); renderNotes(); renderView(); updateLive();
+        }
+      } catch { /* keep showing the last data */ } finally { checking = false; }
+    };
+    setInterval(check, 2 * 60e3);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
     return;
   }
   renderView();

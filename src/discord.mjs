@@ -65,15 +65,19 @@ const FORUM = new Set([15, 16]);     // forum, media
 const PEOPLE_TYPES = new Set([0, 19]); // normal message, reply (skips join/pin/boost system lines)
 const BIG = (id) => BigInt(id || 0);
 
-// Counts everything from `sinceMs` (use a UTC midnight) up to now.
+// Counts everything from `sinceMs` (a UTC midnight for daily counts) up to now.
 // Returns { guild, days: {day: {messages, active, joins}}, channelDays: {channelId: {day: n}},
-//           forumPostDays: {channelId: {day: n}}, channelNames: {id: '#name'}, active7d, completeFrom, notes }
+//           forumPostDays: {channelId: {day: n}}, channelNames: {id: '#name'}, active7d, completeFrom, notes,
+//           recent: {from, to, messages, active, joins, channels: {channelId: n}} = the last 24 hours }
 export async function collectDiscord({ sinceMs, maxPagesPerChannel = 60 } = {}) {
   requests = 0;
   const notes = [];
   const guildId = await resolveGuild();
   const g = await dc(`/guilds/${guildId}?with_counts=true`);
   const now = Date.now();
+  const recentMs = Math.max(sinceMs, now - DAY);
+  const recent = { from: new Date(recentMs).toISOString(), to: new Date(now).toISOString(), messages: 0, active: 0, joins: 0, channels: {} };
+  const recentAuthors = new Set();
   const guild = {
     name: g.name, members: g.approximate_member_count ?? null, online: g.approximate_presence_count ?? null,
     boosts: g.premium_subscription_count || 0, tier: g.premium_tier || 0, at: new Date(now).toISOString(),
@@ -151,6 +155,7 @@ export async function collectDiscord({ sinceMs, maxPagesPerChannel = 60 } = {}) 
         dayRow(d).messages++;
         (authorsByDay[d] ||= new Set()).add(m.author.id);
         bump(channelDays, src.parent, d);
+        if (t >= recentMs) { recent.messages++; recentAuthors.add(m.author.id); recent.channels[src.parent] = (recent.channels[src.parent] || 0) + 1; }
       }
       if (reachedStart || batch.length < 100) return;
       before = batch[batch.length - 1].id; // oldest in this page
@@ -166,13 +171,17 @@ export async function collectDiscord({ sinceMs, maxPagesPerChannel = 60 } = {}) 
         if (m.user?.bot || !m.joined_at) continue;
         const t = Date.parse(m.joined_at);
         if (t >= sinceMs) dayRow(dayOf(t)).joins++;
+        if (t >= recentMs) recent.joins++;
       }
       if (batch.length < 1000) break;
       after = batch[batch.length - 1].user.id;
     }
   } catch (e) {
     notes.push(e.status === 403 ? 'joins: turn on "Server Members Intent" for the bot' : `joins: ${e.message}`);
+    recent.joins = null;
   }
+  recent.active = recentAuthors.size;
+  if (completeFrom > recentMs) recent.partial = true; // a very busy channel was cut short
 
   // Fill every day in the window (a quiet day is a real 0), and count distinct writers.
   for (let t = utcMidnight(sinceMs); t <= now; t += DAY) dayRow(dayOf(t));
@@ -187,7 +196,7 @@ export async function collectDiscord({ sinceMs, maxPagesPerChannel = 60 } = {}) 
   if (hidden) notes.push(`${hidden} channels/threads are hidden from the bot`);
   if (truncated) notes.push(`${truncated} busy channels were cut short; counts start ${dayOf(completeFrom)}`);
 
-  return { guild, days, channelDays, forumPostDays, channelNames, active7d, completeFrom, notes, requests };
+  return { guild, days, channelDays, forumPostDays, channelNames, active7d, completeFrom, notes, requests, recent };
 }
 
 // Server totals only (2 small requests): used by the local server's half-hourly check.
@@ -201,16 +210,31 @@ export async function guildNow() {
 const hourKey = (ms) => new Date(Math.floor(ms / 36e5) * 36e5).toISOString();
 const KEEP_HOURLY_DAYS = 35;
 
-// Joins lists of hourly checks [{t, members, online}]; later lists win for the same hour.
+// Joins lists of checks [{t, members, online}] into one point per hour: members = the latest check
+// (later lists win), online = the highest check in that hour (checks come every 5-10 minutes).
 export function mergeHourly(...lists) {
   const m = new Map();
   for (const list of lists) for (const p of list || []) {
     const ms = Date.parse(p.t);
     if (!Number.isFinite(ms)) continue;
     const k = hourKey(ms);
-    m.set(k, { t: k, members: p.members ?? m.get(k)?.members ?? null, online: p.online ?? m.get(k)?.online ?? null });
+    const o = m.get(k);
+    const online = p.online == null ? o?.online ?? null : Math.max(p.online, o?.online ?? 0);
+    m.set(k, { t: k, members: p.members ?? o?.members ?? null, online });
   }
   const cutoff = Date.now() - KEEP_HOURLY_DAYS * DAY;
+  return [...m.values()].filter((p) => Date.parse(p.t) >= cutoff).sort((a, b) => (a.t < b.t ? -1 : 1));
+}
+
+// Every check of the last 48 hours as it came (for the "right now" charts). Not saved to history/.
+const KEEP_RECENT_MS = 48 * 36e5;
+export function mergeRecent(...lists) {
+  const m = new Map();
+  for (const list of lists) for (const p of list || []) {
+    const ms = Date.parse(p.t);
+    if (Number.isFinite(ms)) m.set(new Date(ms).toISOString(), { t: new Date(ms).toISOString(), members: p.members ?? null, online: p.online ?? null });
+  }
+  const cutoff = Date.now() - KEEP_RECENT_MS;
   return [...m.values()].filter((p) => Date.parse(p.t) >= cutoff).sort((a, b) => (a.t < b.t ? -1 : 1));
 }
 
@@ -277,7 +301,7 @@ export function discordHistoryRows(fresh, hourly, row) {
 }
 
 // What the page gets: { series, breakdowns, discord }. Fresh counts win over history.
-export function discordDashboard({ fresh = null, historyRows = [], hourly = [], error = null } = {}) {
+export function discordDashboard({ fresh = null, historyRows = [], hourly = [], recent = [], prev = null, error = null } = {}) {
   const series = {};
   const put = (k, d, v) => (series[k] ||= new Map()).set(d, v);
   const perChannel = { DiscordMessages: {}, DiscordForumPosts: {} };
@@ -312,13 +336,34 @@ export function discordDashboard({ fresh = null, historyRows = [], hourly = [], 
       v: Object.entries(byDay).reduce((a, [d, n]) => a + (d >= from && d < to ? n : 0), 0),
     })).filter((x) => x.v > 0);
   };
+  const live = discordLive({ fresh, prev, hourly, recent, error, labels });
   const breakdowns = {
     discordChannels: { items: sumSince(perChannel.DiscordMessages, 7) },
     discordForumPosts: { items: sumSince(perChannel.DiscordForumPosts, 30) },
+    ...live.breakdowns,
   };
+  return { series: out, breakdowns, discord: live.discord };
+}
 
-  const discord = fresh
-    ? { status: 'ok', guild: { ...fresh.guild, active7d: fresh.active7d }, hourly, notes: fresh.notes }
-    : { status: 'error', error: error ? String(error.message || error).slice(0, 200) : 'no data', hourly };
-  return { series: out, breakdowns, discord };
+// The "right now" part of the page (server totals, last 24 hours, checks of the last 48 hours).
+// The 5-minute run uses only this; on a failed check the last good numbers stay, with the error shown.
+export function discordLive({ fresh = null, prev = null, hourly = [], recent = [], error = null, labels = {} } = {}) {
+  const p = prev && typeof prev === 'object' ? prev : {};
+  if (!fresh) {
+    return {
+      breakdowns: {},
+      discord: { ...p, status: 'error', error: error ? String(error.message || error).slice(0, 200) : 'no data', hourly, recent },
+    };
+  }
+  const names = { ...labels, ...fresh.channelNames };
+  const r = fresh.recent || null;
+  const items = r ? Object.entries(r.channels).map(([id, v]) => ({ key: id, label: names[id] || '#ห้องที่ไม่มีแล้ว', v })).filter((x) => x.v > 0) : [];
+  const active7d = fresh.active7d ?? p.guild?.active7d ?? null;
+  return {
+    breakdowns: r ? { discordChannels24h: { items } } : {},
+    discord: {
+      status: 'ok', guild: { ...fresh.guild, active7d }, hourly, recent, notes: fresh.notes,
+      last24h: r ? { from: r.from, to: r.to, messages: r.messages, active: r.active, joins: r.joins, partial: !!r.partial } : p.last24h ?? null,
+    },
+  };
 }

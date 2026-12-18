@@ -176,13 +176,14 @@ export const SECTIONS = [
       { type: 'line', metrics: ['TotalAbuseReports'], title: 'จำนวนการรีพอร์ตต่อวัน' },
     ],
   },
-  { id: 'discord', title: 'Discord', intro: 'คอมมิวนิตี้ Discord คึกคักแค่ไหน คนเข้าใหม่กี่คน และคุยกันห้องไหนมากที่สุด (อัปเดตทุกชั่วโมง)',
+  { id: 'discord', title: 'Discord', intro: 'คอมมิวนิตี้ Discord คึกคักแค่ไหน คนเข้าใหม่กี่คน และคุยกันห้องไหนมากที่สุด (ตัวเลขสดอัปเดตทุก 5–10 นาที กราฟรายวันอัปเดตทุกชั่วโมง)',
     kpis: ['DiscordMembers', 'DiscordOnlinePeak', 'DiscordActiveMembers', 'DiscordMessages', 'DiscordJoins'],
     charts: [
       { type: 'line', metrics: ['DiscordActiveMembers'], title: 'คนที่พิมพ์ใน Discord ต่อวัน' },
       { type: 'line', metrics: ['DiscordMessages'], title: 'ข้อความต่อวัน' },
       { type: 'line', metrics: ['DiscordJoins'], title: 'สมาชิกใหม่ต่อวัน' },
       { type: 'line', metrics: ['DiscordMembers'], title: 'จำนวนสมาชิก (สิ้นวัน)' },
+      { type: 'bars', breakdown: 'discordChannels24h', title: 'ห้องที่คนคุยกันมากที่สุด (ข้อความ 24 ชั่วโมงล่าสุด)' },
       { type: 'bars', breakdown: 'discordChannels', title: 'ห้องที่คนคุยกันมากที่สุด (ข้อความ 7 วันล่าสุด)' },
       { type: 'bars', breakdown: 'discordForumPosts', title: 'โพสต์ใหม่ในห้องฟอรัม (30 วันล่าสุด)' } ] },
 ];

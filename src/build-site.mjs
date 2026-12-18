@@ -1,15 +1,19 @@
-// Runs in GitHub Actions every hour (or locally for a test):
-//   1. pulls fresh data from Roblox,
-//   2. adds it to the encrypted text history in history/ (a few times a day),
-//   3. writes site/ = the dashboard page + data.enc (encrypted snapshot) for GitHub Pages.
+// Runs in GitHub Actions every 5 minutes (or locally for a test). Each run is one of two kinds:
+//   quick run (most runs): takes the last published snapshot, refreshes Discord (server totals, last 24 hours)
+//     and the game's players-now number, and republishes. No Roblox analytics calls, no history change.
+//   full run (about once an hour, or when started by hand): pulls fresh data from Roblox and Discord,
+//     adds it to the encrypted text history in history/ (a few times a day), and publishes.
+// Either way it writes site/ = the dashboard page + data.enc (encrypted snapshot) for GitHub Pages.
 // Needs env ROBLOX_API_KEY and DASHBOARD_PASSWORD. Logs only counts, never data: Actions logs are public.
+// FULL=1 forces a full run. PREVIOUS_SNAPSHOT=<file> reads the last snapshot from a file (local tests).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDashboard, buildLive, funnelNames, funnelSteps, breakdownDaily, pool } from './collect.mjs';
+import { publicStats } from './roblox.mjs';
 import { saveRows, loadAll, row } from './store.mjs';
 import { encryptText, decryptText } from './crypto.mjs';
-import { discordEnabled, collectDiscord, discordDashboard, discordHistoryRows, mergeHourly, hourlyFromHistory, sampleOf, utcMidnight } from './discord.mjs';
+import { discordEnabled, collectDiscord, discordDashboard, discordLive, discordHistoryRows, mergeHourly, mergeRecent, hourlyFromHistory, sampleOf, utcMidnight } from './discord.mjs';
 import { daysAgo, isoDay } from './roblox.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -17,12 +21,71 @@ const SITE = path.join(ROOT, 'site');
 const PASSWORD = process.env.DASHBOARD_PASSWORD || '';
 const LAUNCH = '2026-10-25T00:00:00Z';
 const HISTORY_HOURS = [2, 10, 18]; // UTC hours when the history files are updated
+const FULL_EVERY_MS = 55 * 60e3;   // a run does the full Roblox pull when the last one is older than this
+const HISTORY_MAX_GAP_MS = 9 * 36e5; // ...and saves history if the last save is older than this (a late run skipped a slot)
 
 if (!PASSWORD) { console.error('DASHBOARD_PASSWORD is not set'); process.exit(1); }
 if (!process.env.ROBLOX_API_KEY) { console.error('ROBLOX_API_KEY is not set'); process.exit(1); }
 
 const t0 = Date.now();
 const seriesFrom = new Date(Math.max(Date.parse(LAUNCH), Date.now() - 700 * 86400e3)).toISOString();
+const historyDir = path.join(ROOT, 'history');
+const hasHistory = fs.existsSync(historyDir) && fs.readdirSync(historyDir).some((f) => f.endsWith('.tsv.enc'));
+
+function writeSite(snapshot) {
+  fs.rmSync(SITE, { recursive: true, force: true });
+  fs.cpSync(path.join(ROOT, 'public'), SITE, { recursive: true });
+  const blob = encryptText(JSON.stringify(snapshot), PASSWORD);
+  fs.writeFileSync(path.join(SITE, 'data.enc'), blob);
+  console.log(`site: data.enc ${(blob.length / 1024).toFixed(0)} KB, built in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+}
+
+// The last published snapshot carries everything between runs (no commit every 5 minutes).
+async function previousSnapshot() {
+  try {
+    if (process.env.PREVIOUS_SNAPSHOT) return JSON.parse(decryptText(fs.readFileSync(process.env.PREVIOUS_SNAPSHOT, 'utf8'), PASSWORD));
+    const repo = process.env.GITHUB_REPOSITORY;
+    if (!repo) return null;
+    const [owner, name] = repo.split('/');
+    // The query string skips the CDN copy, so this is the file the last run published.
+    const res = await fetch(`https://${owner.toLowerCase()}.github.io/${name}/data.enc?run=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) return null;
+    return JSON.parse(decryptText(await res.text(), PASSWORD));
+  } catch { return null; } // none yet, or made with another password: do a full run
+}
+const prev = await previousSnapshot();
+const prevRobloxAt = prev ? Date.parse(prev.robloxAt || '') : NaN;
+const fullDue = process.env.FULL === '1' || process.env.FORCE_HISTORY === '1' || !hasHistory || !prev || !prev.dashboard
+  || !Number.isFinite(prevRobloxAt) || Date.now() - prevRobloxAt >= FULL_EVERY_MS;
+
+// ---- quick run: Discord + players now, on top of the last snapshot ----------------
+if (!fullDue) {
+  const prevDiscord = prev.dashboard.discord || null;
+  const [stats, discordResult] = await Promise.all([
+    publicStats().catch((e) => ({ error: e.message })),
+    discordEnabled()
+      ? collectDiscord({ sinceMs: Date.now() - 86400e3 }).then((fresh) => ({ fresh }), (error) => ({ error }))
+      : Promise.resolve(null),
+  ]);
+  const game = Array.isArray(stats) ? stats[0] : null;
+  if (game) prev.live = { ...(prev.live || {}), game, generatedAt: new Date().toISOString() };
+  if (discordResult) {
+    const fresh = discordResult.fresh;
+    const d = discordLive({
+      fresh, prev: prevDiscord, error: discordResult.error,
+      hourly: mergeHourly(prevDiscord && prevDiscord.hourly, sampleOf(fresh)),
+      recent: mergeRecent(prevDiscord && prevDiscord.recent, sampleOf(fresh)),
+    });
+    Object.assign(prev.dashboard.breakdowns ||= {}, d.breakdowns);
+    prev.dashboard.discord = d.discord;
+  }
+  console.log(`quick run (full Roblox pull ${Math.round((Date.now() - prevRobloxAt) / 60e3)} min ago): players now ${game ? 'ok' : 'failed'}; `
+    + (discordResult ? (discordResult.fresh ? `discord ${discordResult.fresh.requests} requests` : `discord failed (${discordResult.error.message})`) : 'discord not set up'));
+  prev.generatedAt = new Date().toISOString();
+  writeSite(prev);
+  process.exit(0);
+}
+console.log(`full run${prev ? '' : ' (no earlier snapshot to build on)'}`);
 
 // Discord runs alongside Roblox (different API). The first run reads 60 days back, later runs 8 days.
 let historyBefore;
@@ -45,19 +108,10 @@ if (discordResult) {
     : `discord: failed (${discordResult.error.message})`);
 } else console.log('discord: not set up (no DISCORD_BOT_TOKEN)');
 
-// Hourly Discord checks: the last published snapshot carries them between runs (no commit every hour).
-async function previousHourly() {
-  const repo = process.env.GITHUB_REPOSITORY;
-  if (!repo) return [];
-  const [owner, name] = repo.split('/');
-  try {
-    const res = await fetch(`https://${owner.toLowerCase()}.github.io/${name}/data.enc`, { cache: 'no-store' });
-    if (!res.ok) return [];
-    const snap = JSON.parse(decryptText(await res.text(), PASSWORD));
-    return (snap.dashboard && snap.dashboard.discord && snap.dashboard.discord.hourly) || [];
-  } catch { return []; }
-}
-const discordHourly = discordResult ? mergeHourly(hourlyFromHistory(historyBefore), await previousHourly(), sampleOf(discordFresh)) : [];
+// Discord checks: hourly points come from history + the last snapshot; the last 48 hours of checks from the snapshot.
+const prevDiscord = (prev && prev.dashboard && prev.dashboard.discord) || null;
+const discordHourly = discordResult ? mergeHourly(hourlyFromHistory(historyBefore), prevDiscord && prevDiscord.hourly, sampleOf(discordFresh)) : [];
+const discordRecent = discordResult ? mergeRecent(prevDiscord && prevDiscord.recent, sampleOf(discordFresh)) : [];
 const failed = Object.keys(dashboard.errors);
 console.log(`fetched: ${Object.keys(dashboard.series).length} series, ${failed.length} failed${failed.length ? ' (' + failed.join(', ') + ')' : ''}`);
 if (!dashboard.series.DailyActiveUsers || !dashboard.series.DailyActiveUsers.length) {
@@ -66,9 +120,10 @@ if (!dashboard.series.DailyActiveUsers || !dashboard.series.DailyActiveUsers.len
 }
 
 // ---- history ------------------------------------------------------------
-const historyDir = path.join(ROOT, 'history');
-const backfill = !fs.existsSync(historyDir) || !fs.readdirSync(historyDir).some((f) => f.endsWith('.tsv.enc'));
-const doHistory = backfill || discordBackfill && !!discordFresh || process.env.FORCE_HISTORY === '1' || HISTORY_HOURS.includes(new Date().getUTCHours());
+const backfill = !hasHistory;
+const prevHistoryAt = prev ? Date.parse(prev.historyAt || '') : NaN;
+const doHistory = backfill || discordBackfill && !!discordFresh || process.env.FORCE_HISTORY === '1' || HISTORY_HOURS.includes(new Date().getUTCHours())
+  || Number.isFinite(prevHistoryAt) && Date.now() - prevHistoryAt >= HISTORY_MAX_GAP_MS;
 
 if (doHistory) {
   const rows = [];
@@ -153,7 +208,7 @@ if (nv && nv.series) {
 
 // ---- Discord: history + this run's counts -----------------------------------
 if (discordResult) {
-  const d = discordDashboard({ fresh: discordFresh, historyRows: history, hourly: discordHourly, error: discordResult.error });
+  const d = discordDashboard({ fresh: discordFresh, historyRows: history, hourly: discordHourly, recent: discordRecent, prev: prevDiscord, error: discordResult.error });
   Object.assign(dashboard.series, d.series);
   Object.assign(dashboard.breakdowns, d.breakdowns);
   dashboard.discord = d.discord;
@@ -162,9 +217,6 @@ if (discordResult) {
 }
 
 // ---- site -----------------------------------------------------------------
-fs.rmSync(SITE, { recursive: true, force: true });
-fs.cpSync(path.join(ROOT, 'public'), SITE, { recursive: true });
-const snapshot = { version: 1, generatedAt: new Date().toISOString(), dashboard, live: { ...live, log: [] } };
-const blob = encryptText(JSON.stringify(snapshot), PASSWORD);
-fs.writeFileSync(path.join(SITE, 'data.enc'), blob);
-console.log(`site: data.enc ${(blob.length / 1024).toFixed(0)} KB, built in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+const nowIso = new Date().toISOString();
+const historyAt = doHistory ? nowIso : (prev && prev.historyAt) || null;
+writeSite({ version: 1, generatedAt: nowIso, robloxAt: nowIso, historyAt, dashboard, live: { ...live, log: [] } });
