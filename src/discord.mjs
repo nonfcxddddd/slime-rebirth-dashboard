@@ -135,6 +135,7 @@ export async function collectDiscord({ sinceMs, maxPagesPerChannel = 60 } = {}) 
   ];
   let truncated = 0;
   const unreadable = new Set();
+  const botPosts = {}, joiners = [];
   const joinedAt = new Map(); // user id -> latest join line in the window (memory only)
   await pool(sources.map((src) => async () => {
     let before = '';
@@ -154,6 +155,7 @@ export async function collectDiscord({ sinceMs, maxPagesPerChannel = 60 } = {}) 
         const t = msFromId(m.id);
         if (t < sinceMs) { reachedStart = true; continue; }
         if (m.type === USER_JOIN && m.author && !m.author.bot) { joinedAt.set(m.author.id, Math.max(t, joinedAt.get(m.author.id) || 0)); continue; }
+        if (m.author?.bot || m.webhook_id) (botPosts[src.id] ||= []).push({ t, who: new Set((m.mentions || []).map((u) => u.id)) });
         if (m.author?.bot || m.webhook_id || !PEOPLE_TYPES.has(m.type)) continue;
         const d = dayOf(t);
         dayRow(d).messages++;
@@ -177,6 +179,7 @@ export async function collectDiscord({ sinceMs, maxPagesPerChannel = 60 } = {}) 
         const t = Date.parse(m.joined_at);
         if (t >= sinceMs) dayRow(dayOf(t)).joins++;
         if (t >= recentMs) recent.joins++;
+        if (t >= sinceMs) joiners.push({ id: m.user.id, t });
         if (t >= sinceMs) { check.all++; if (joinedAt.has(m.user.id)) check.allHit++; }
         if (t >= recentMs) { check.day++; if (joinedAt.has(m.user.id)) check.dayHit++; }
       }
@@ -192,6 +195,9 @@ export async function collectDiscord({ sinceMs, maxPagesPerChannel = 60 } = {}) 
   console.log(`joins check: system channel ${g.system_channel_id ? 'set' : 'not set'}, join lines ${(g.system_channel_flags || 0) & 1 ? 'off' : 'on'}, ${unreadable.has(g.system_channel_id) ? 'hidden from the bot' : 'readable'}`
     + `; listed joiners with a join line: ${share(check.dayHit, check.day)} (24 h), ${share(check.allHit, check.all)} (whole window)`
     + `; join lines vs listed joiners: ${share([...joinedAt.values()].filter((t) => t >= recentMs).length, check.day)} (24 h), ${share(joinedAt.size, check.all)} (whole window)`);
+  const best = (hit) => Object.values(botPosts).map((posts) => ({ s: joiners.filter((j) => posts.some((x) => hit(x, j))).length, n: posts.length })).sort((a, b) => b.s - a.s || a.n - b.n)[0] || { s: 0, n: 0 };
+  const byMention = best((x, j) => x.who.has(j.id) && Math.abs(x.t - j.t) < 600e3), byTime = best((x, j) => Math.abs(x.t - j.t) < 15e3);
+  console.log(`welcome-bot check: best channel mentions ${share(byMention.s, joiners.length)} of joiners (posts vs joiners ${share(byMention.n, joiners.length)}); posts within 15 s of ${share(byTime.s, joiners.length)} (posts vs joiners ${share(byTime.n, joiners.length)})`);
   recent.active = recentAuthors.size;
   if (completeFrom > recentMs) recent.partial = true; // a very busy channel was cut short
 
