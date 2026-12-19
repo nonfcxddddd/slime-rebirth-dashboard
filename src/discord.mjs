@@ -81,21 +81,6 @@ async function findJoiners(guildId, marks) {
   return joined;
 }
 
-// Temporary: the old way (full member list, privileged intent) next to the new one. The log is public: shares only.
-async function compareWithMemberList(guildId, joined, lookups, sinceMs, recentMs) {
-  const list = new Map();
-  for (let after = '0', page = 0; page < 300; page++) {
-    const batch = await dc(`/guilds/${guildId}/members?limit=1000&after=${after}`);
-    for (const m of batch) if (!m.user?.bot && m.joined_at && Date.parse(m.joined_at) >= sinceMs) list.set(m.user.id, Date.parse(m.joined_at));
-    if (batch.length < 1000) break;
-    after = batch[batch.length - 1].user.id;
-  }
-  const share = (a, b) => (b ? (100 * a / b).toFixed(1) + '%' : 'n/a');
-  const part = (from) => { const ids = [...list].filter(([, t]) => t >= from).map(([id]) => id); return share(ids.filter((id) => joined.has(id)).length, ids.length); };
-  const extra = [...joined].filter(([id, t]) => t >= sinceMs && !list.has(id)).length;
-  console.log(`joins check: ${lookups} lookups; new way finds ${part(recentMs)} (24 h), ${part(sinceMs)} (whole window) of the member list; ${extra} extra`);
-}
-
 // Counts everything from `sinceMs` (a UTC midnight for daily counts) up to now.
 // Returns { guild, days: {day: {messages, active, joins}}, channelDays: {channelId: {day: n}},
 //           forumPostDays: {channelId: {day: n}}, channelNames: {id: '#name'}, active7d, completeFrom, notes,
@@ -205,7 +190,6 @@ export async function collectDiscord({ sinceMs, maxPagesPerChannel = 60 } = {}) 
       if (t >= sinceMs) dayRow(dayOf(t)).joins++;
       if (t >= recentMs) recent.joins++;
     }
-    await compareWithMemberList(guildId, joined, marks.size, sinceMs, recentMs);
   } catch (e) {
     notes.push(`joins: ${e.message}`);
     recent.joins = null;

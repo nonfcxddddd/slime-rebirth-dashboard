@@ -30,13 +30,15 @@
 bot อ่านข้อมูลอย่างเดียว ไม่โพสต์และไม่แก้อะไรในเซิร์ฟเวอร์ และเก็บแค่ตัวเลขสถิติ ไม่เก็บเนื้อหาข้อความหรือรายชื่อคน
 
 1. ไปที่ https://discord.com/developers/applications แล้วกด **New Application** ตั้งชื่อ เช่น "Slime Stats"
-2. แท็บ **Bot**: เปิด **Server Members Intent** (ใช้นับคนเข้าใหม่) แล้วกด Save ส่วน Message Content Intent ยังไม่ต้องเปิด เพราะตอนนี้นับแค่จำนวน ไม่ได้อ่านเนื้อหาข้อความ
+2. แท็บ **Bot**: ปิด Privileged Gateway Intents ทั้ง 3 ตัว (Presence, Server Members, Message Content) ระบบไม่ได้ใช้ จึงไม่ต้องยื่นให้ Discord ตรวจสอบแม้สมาชิกเกิน 10,000 คน
 3. แท็บ **General Information**: คัดลอก **Application ID**
 4. เชิญ bot เข้าเซิร์ฟเวอร์ด้วยลิงก์นี้ (เปลี่ยน `APP_ID` เป็นเลขข้อ 3) สิทธิ์ที่ขอมีแค่ View Channels และ Read Message History
    `https://discord.com/oauth2/authorize?client_id=APP_ID&scope=bot&permissions=66560`
 5. แท็บ **Bot** กด **Reset Token** แล้วคัดลอก token (ห้ามส่งให้ใคร ห้ามวางในแชต)
 6. ตั้ง token ให้ GitHub: `gh secret set DISCORD_BOT_TOKEN --repo nonfcxddddd/slime-rebirth-dashboard` แล้ววาง token
 7. ถ้าจะดูบนเครื่องด้วย ให้เพิ่มบรรทัด `DISCORD_BOT_TOKEN=...` ในไฟล์ `.env`
+
+**คนเข้าใหม่** นับจากโพสต์ของบอทต้อนรับที่แท็กคนเข้าใหม่ (หรือข้อความ "เข้าร่วมเซิร์ฟเวอร์" ของ Discord เอง) แล้วเช็กวันที่เข้าของคนนั้นทีละคน ถ้าเลิกใช้บอทต้อนรับ หรือย้ายไปห้องที่ bot มองไม่เห็น ตัวเลขนี้จะหายไป
 
 ห้องส่วนตัวที่ bot มองไม่เห็นจะไม่ถูกนับ ถ้า bot อยู่หลายเซิร์ฟเวอร์ ให้ตั้ง variable `DISCORD_GUILD_ID` (Settings → Secrets and variables → Actions → Variables)
 
