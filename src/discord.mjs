@@ -63,6 +63,7 @@ async function resolveGuild() {
 const TEXT = new Set([0, 5]);        // text, announcement
 const FORUM = new Set([15, 16]);     // forum, media
 const PEOPLE_TYPES = new Set([0, 19]); // normal message, reply (skips join/pin/boost system lines)
+const USER_JOIN = 7;                 // the line Discord posts in the system channel when someone joins
 const BIG = (id) => BigInt(id || 0);
 
 // Counts everything from `sinceMs` (a UTC midnight for daily counts) up to now.
@@ -133,6 +134,8 @@ export async function collectDiscord({ sinceMs, maxPagesPerChannel = 60 } = {}) 
     ...[...threads.values()].filter((t) => BIG(t.last_message_id) > sinceId).map((t) => ({ id: t.id, parent: t.parent_id })),
   ];
   let truncated = 0;
+  const unreadable = new Set();
+  const joinedAt = new Map(); // user id -> latest join line in the window (memory only)
   await pool(sources.map((src) => async () => {
     let before = '';
     for (let page = 0; ; page++) {
@@ -143,13 +146,14 @@ export async function collectDiscord({ sinceMs, maxPagesPerChannel = 60 } = {}) 
       }
       let batch;
       try { batch = await dc(`/channels/${src.id}/messages?limit=100${before ? '&before=' + before : ''}`); } catch (e) {
-        if (e.status === 403) { hidden++; return; }
+        if (e.status === 403) { hidden++; unreadable.add(src.id); return; }
         throw e;
       }
       let reachedStart = false;
       for (const m of batch) {
         const t = msFromId(m.id);
         if (t < sinceMs) { reachedStart = true; continue; }
+        if (m.type === USER_JOIN && m.author && !m.author.bot) { joinedAt.set(m.author.id, Math.max(t, joinedAt.get(m.author.id) || 0)); continue; }
         if (m.author?.bot || m.webhook_id || !PEOPLE_TYPES.has(m.type)) continue;
         const d = dayOf(t);
         dayRow(d).messages++;
@@ -163,6 +167,7 @@ export async function collectDiscord({ sinceMs, maxPagesPerChannel = 60 } = {}) 
   }), 4);
 
   // People who joined (and are still here). Needs the "Server Members Intent" switch on the bot.
+  const check = { all: 0, allHit: 0, day: 0, dayHit: 0 };
   try {
     let after = '0';
     for (let page = 0; page < 300; page++) {
@@ -172,6 +177,8 @@ export async function collectDiscord({ sinceMs, maxPagesPerChannel = 60 } = {}) 
         const t = Date.parse(m.joined_at);
         if (t >= sinceMs) dayRow(dayOf(t)).joins++;
         if (t >= recentMs) recent.joins++;
+        if (t >= sinceMs) { check.all++; if (joinedAt.has(m.user.id)) check.allHit++; }
+        if (t >= recentMs) { check.day++; if (joinedAt.has(m.user.id)) check.dayHit++; }
       }
       if (batch.length < 1000) break;
       after = batch[batch.length - 1].user.id;
@@ -180,6 +187,11 @@ export async function collectDiscord({ sinceMs, maxPagesPerChannel = 60 } = {}) 
     notes.push(e.status === 403 ? 'joins: turn on "Server Members Intent" for the bot' : `joins: ${e.message}`);
     recent.joins = null;
   }
+  // Temporary: does counting the join lines give the same answer as the member list? The log is public: shares only.
+  const share = (a, b) => (b ? Math.round((100 * a) / b) + '%' : 'n/a');
+  console.log(`joins check: system channel ${g.system_channel_id ? 'set' : 'not set'}, join lines ${(g.system_channel_flags || 0) & 1 ? 'off' : 'on'}, ${unreadable.has(g.system_channel_id) ? 'hidden from the bot' : 'readable'}`
+    + `; listed joiners with a join line: ${share(check.dayHit, check.day)} (24 h), ${share(check.allHit, check.all)} (whole window)`
+    + `; join lines vs listed joiners: ${share([...joinedAt.values()].filter((t) => t >= recentMs).length, check.day)} (24 h), ${share(joinedAt.size, check.all)} (whole window)`);
   recent.active = recentAuthors.size;
   if (completeFrom > recentMs) recent.partial = true; // a very busy channel was cut short
 
